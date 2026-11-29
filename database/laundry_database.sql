@@ -1,110 +1,112 @@
--- Laundry Services Management System
--- MySQL schema based on the supplied entity-relationship diagram.
--- Select your target database before running this file (for example, in phpMyAdmin).
--- This creates seven empty tables. It does not drop tables or migrate existing data.
--- If these tables already exist, use a reviewed migration or a fresh database.
--- The diagram does not specify nullability, defaults, or referential actions;
--- the choices below require parent records and preserve historical references.
 
-SET NAMES utf8mb4;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `add_ons` (
+  `add_on_id` int NOT NULL AUTO_INCREMENT,
+  `add_on_name` varchar(100) DEFAULT NULL,
+  `unit_label` varchar(20) DEFAULT NULL,
+  `price_per_unit` decimal(10,2) DEFAULT NULL,
+  `is_active` tinyint(1) DEFAULT NULL,
+  PRIMARY KEY (`add_on_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `customers` (
+  `customer_id` int NOT NULL AUTO_INCREMENT,
+  `customer_name` varchar(100) DEFAULT NULL,
+  `contact_number` varchar(20) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`customer_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `order_detail_add_ons` (
+  `selection_id` int NOT NULL AUTO_INCREMENT,
+  `detail_id` int NOT NULL,
+  `add_on_id` int NOT NULL,
+  `quantity` int DEFAULT NULL,
+  `unit_price` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`selection_id`),
+  KEY `fk_selection_detail` (`detail_id`),
+  KEY `fk_selection_add_on` (`add_on_id`),
+  CONSTRAINT `fk_selection_add_on` FOREIGN KEY (`add_on_id`) REFERENCES `add_ons` (`add_on_id`),
+  CONSTRAINT `fk_selection_detail` FOREIGN KEY (`detail_id`) REFERENCES `order_details` (`detail_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `order_details` (
+  `detail_id` int NOT NULL AUTO_INCREMENT,
+  `order_id` int NOT NULL,
+  `service_id` int NOT NULL,
+  `weight_kg` decimal(10,3) DEFAULT NULL,
+  `unit_price` decimal(10,2) DEFAULT NULL,
+  `load_capacity_kg` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`detail_id`),
+  KEY `fk_details_order` (`order_id`),
+  KEY `fk_details_service` (`service_id`),
+  CONSTRAINT `fk_details_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),
+  CONSTRAINT `fk_details_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`service_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `orders` (
+  `order_id` int NOT NULL AUTO_INCREMENT,
+  `customer_id` int NOT NULL,
+  `policy_id` int NOT NULL,
+  `order_date` datetime DEFAULT NULL,
+  `status` varchar(20) DEFAULT NULL,
+  `ready_at` datetime DEFAULT NULL,
+  `claimed_at` datetime DEFAULT NULL,
+  `free_days_of_ready` int DEFAULT NULL,
+  `fee_per_day_if_ready` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`order_id`),
+  KEY `fk_orders_customer` (`customer_id`),
+  KEY `fk_orders_policy` (`policy_id`),
+  CONSTRAINT `fk_orders_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),
+  CONSTRAINT `fk_orders_policy` FOREIGN KEY (`policy_id`) REFERENCES `shop_policies` (`policy_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `services` (
+  `service_id` int NOT NULL AUTO_INCREMENT,
+  `service_name` varchar(100) DEFAULT NULL,
+  `price_per_kg` decimal(10,2) DEFAULT NULL,
+  `max_kg_per_load` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`service_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `shop_policies` (
+  `policy_id` int NOT NULL AUTO_INCREMENT,
+  `free_storage_days` int DEFAULT NULL,
+  `reminder_after_days` int DEFAULT NULL,
+  `storage_fee_per_day` decimal(10,2) DEFAULT NULL,
+  `review_after_days` int DEFAULT NULL,
+  PRIMARY KEY (`policy_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
-CREATE TABLE customers (
-    customer_id INT NOT NULL AUTO_INCREMENT,
-    customer_name VARCHAR(100) NOT NULL,
-    contact_number VARCHAR(30) NULL,
-    address VARCHAR(255) NULL,
-    PRIMARY KEY (customer_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE shop_policies (
-    policy_id INT NOT NULL AUTO_INCREMENT,
-    free_storage_days INT NOT NULL,
-    reminder_after_days INT NOT NULL,
-    storage_fee_per_day DECIMAL(10,2) NOT NULL,
-    review_after_days INT NOT NULL,
-    PRIMARY KEY (policy_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE services (
-    service_id INT NOT NULL AUTO_INCREMENT,
-    service_name VARCHAR(100) NOT NULL,
-    price_per_kg DECIMAL(10,2) NOT NULL,
-    max_kg_per_load DECIMAL(5,2) NOT NULL,
-    PRIMARY KEY (service_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE add_ons (
-    add_on_id INT NOT NULL AUTO_INCREMENT,
-    add_on_name VARCHAR(100) NOT NULL,
-    unit_label VARCHAR(30) NOT NULL,
-    price_per_unit DECIMAL(10,2) NOT NULL,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    PRIMARY KEY (add_on_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE orders (
-    order_id INT NOT NULL AUTO_INCREMENT,
-    customer_id INT NOT NULL,
-    policy_id INT NOT NULL,
-    order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(20) NOT NULL,
-    ready_at DATETIME NULL,
-    claimed_at DATETIME NULL,
-    free_days_at_ready INT NULL,
-    fee_per_day_at_ready DECIMAL(10,2) NULL,
-    PRIMARY KEY (order_id),
-    KEY idx_orders_customer_id (customer_id),
-    KEY idx_orders_policy_id (policy_id),
-    CONSTRAINT fk_orders_customer
-        FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_orders_policy
-        FOREIGN KEY (policy_id) REFERENCES shop_policies (policy_id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE order_details (
-    detail_id INT NOT NULL AUTO_INCREMENT,
-    order_id INT NOT NULL,
-    service_id INT NOT NULL,
-    weight_kg DECIMAL(8,2) NOT NULL,
-    unit_price DECIMAL(10,2) NOT NULL,
-    load_capacity_kg DECIMAL(5,2) NOT NULL,
-    PRIMARY KEY (detail_id),
-    KEY idx_order_details_order_id (order_id),
-    KEY idx_order_details_service_id (service_id),
-    CONSTRAINT fk_order_details_order
-        FOREIGN KEY (order_id) REFERENCES orders (order_id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_order_details_service
-        FOREIGN KEY (service_id) REFERENCES services (service_id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE order_detail_add_ons (
-    selection_id INT NOT NULL AUTO_INCREMENT,
-    detail_id INT NOT NULL,
-    add_on_id INT NOT NULL,
-    quantity INT NOT NULL,
-    unit_price DECIMAL(10,2) NOT NULL,
-    PRIMARY KEY (selection_id),
-    KEY idx_order_detail_add_ons_detail_id (detail_id),
-    KEY idx_order_detail_add_ons_add_on_id (add_on_id),
-    CONSTRAINT fk_order_detail_add_ons_detail
-        FOREIGN KEY (detail_id) REFERENCES order_details (detail_id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_order_detail_add_ons_add_on
-        FOREIGN KEY (add_on_id) REFERENCES add_ons (add_on_id)
-        ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Application calculations shown in the diagram:
---   loads = CEIL(weight_kg / load_capacity_kg)
---   add-on charge = quantity * unit_price
---   order total = laundry charges + selected extras + applicable late fees
--- Validate positive weights/capacities/quantities and nonnegative prices in the app.
--- Copy service prices and capacities into order_details when an order is placed.
--- Copy add-on prices into order_detail_add_ons when extras are selected.
--- Copy the policy's free days and daily fee into orders when it becomes ready.
--- Set ready_at and claimed_at as the order moves through the service workflow.
--- Derived totals and load counts are not stored because the diagram omits them.
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;

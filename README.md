@@ -1,143 +1,76 @@
-# Group 4 - Laundry Services Management System
+# Group 4 Laundry Service Starter
 
-One shared Apache NetBeans Maven project for seven members. Java 17 is the source/target baseline. The dashboard and seven placeholder JFrame screens run without MySQL. CRUD, billing calculations and processing rules are next steps; the starter does not load or save records.
+Java Swing / MySQL group project starter for Apache NetBeans. A basic dashboard opens six empty module windows. Every screen has matching .java and .form files. Teammates implement their assigned controls and functionality.
 
-## Open and run in Apache NetBeans
+## Start here, team
 
-1. Install a JDK 17 or newer and Apache NetBeans with Java and Maven support. Use the same JDK version across the group; JDK 17 is the project baseline. NetBeans itself may need a newer JDK depending on the version installed.
-2. Extract the project ZIP, or clone your group's repository. Open the folder containing `pom.xml` using **File > Open Project**. Do not create another project around it.
-3. Allow Maven to download dependencies on the first build (internet required). Set the project's Java platform to a compatible JDK if NetBeans prompts you.
-4. Right-click the project > **Clean and Build**, then **Run** (F6). If asked for the main class, select `com.group4.laundry.Main`.
-5. The dashboard opens seven module windows. Closing a module returns you to the dashboard; closing the dashboard exits the application.
+Read these guides in order. Commands use Windows PowerShell and run inside the project folder unless stated otherwise.
 
-For a terminal with Maven 3.9+ and a JDK on PATH, from the project root:
+1. [Setup guide](docs/SETUP.md): install tools, clone, open NetBeans, and configure Laragon/MySQL.
+2. [Team work plan](docs/TEAM_PLAN.md): assignments, dependencies, package responsibilities, and completion checks.
+3. [Contribution guide](CONTRIBUTING.md): create branches, save work, push, open pull requests, synchronize, and resolve problems.
 
-```sh
-mvn clean verify
-mvn exec:java
-```
+Repository: [Biiiieeen/group4-laundry-service](https://github.com/Biiiieeen/group4-laundry-service). Clone this shared repository using the setup guide. Its folder name can differ from the Maven artifact name.
 
-NetBeans bundles Maven; a separate Maven installation is only necessary for terminal commands. Use `mvn exec:java` for the complete runtime classpath. The ordinary Maven JAR is not packaged as a standalone double-click application.
+## Open and run
 
-## Seven-member ownership
+Use JDK 17 or newer. In NetBeans, choose File > Open Project and select this folder containing pom.xml. Clean and Build, then Run com.group4.laundry.Main. The dashboard works without MySQL. Maven downloads the JDBC dependency on the first build. Terminal users can run mvn clean verify and mvn exec:java.
 
-| Member | Module / branch | Form | Tables |
-| --- | --- | --- | --- |
-| 1 | `feature/customers` | `CustomerForm` | `customers` |
-| 2 | `feature/services` | `ServiceForm` | `services` |
-| 3 | `feature/add-ons` | `AddOnForm` | `add_ons` |
-| 4 | `feature/orders` | `OrderForm` | `orders`, `order_details` |
-| 5 | `feature/billing` | `BillingForm` | `order_details`, `order_detail_add_ons` |
-| 6 | `feature/processing` | `ProcessingForm` | `orders` |
-| 7 | `feature/policies-dashboard` | `ShopPolicyForm`, `MainDashboard` | `shop_policies`, dashboard integration |
+The included nbactions.xml sets Run Project and Run File via main to com.group4.laundry.Main. Module forms have no individual main methods; use the dashboard to open them. If an already-open project still runs a literal ${packageClassName}, close and reopen this project, then use Run Project (F6). Project Properties > Run should show com.group4.laundry.Main as the Main Class.
 
-Replace member numbers with your names as a group. Members 4/5 must agree on order-detail handling; members 6/7 must agree on storage policy and pickup rules. Member 7 coordinates shared navigation, and everyone reviews integration.
+## Source Packages
 
-## Project layout and JFrame editing
+Folders below are under src/main/java. NetBeans displays them under Source Packages.
 
-```text
-pom.xml
-config/database.properties.example
-database/laundry_database.sql
-src/main/java/com/group4/laundry/
-  Main.java
-  config/DatabaseConnection.java
-  ui/MainDashboard.java
-  ui/*Form.java + *Form.form
-  model/package-info.java
-  dao/package-info.java
-  service/package-info.java
-```
+| Package | Contents | Purpose |
+| --- | --- | --- |
+| com.group4.laundry | Main.java | Start Swing on the event dispatch thread |
+| com.group4.laundry.ui | Seven JFrame .java/.form pairs and package-info.java | Dashboard and module designs |
+| com.group4.laundry.config | DatabaseConnection.java and package-info.java | Shared MySQL connection helper |
+| com.group4.laundry.model | package-info.java | Reserved for classes representing database records |
+| com.group4.laundry.dao | package-info.java | Reserved for database queries and CRUD |
+| com.group4.laundry.service | package-info.java | Reserved for validation, calculations and transactions |
 
-Open your module's `*Form.java` and switch to **Design** to edit the JFrame with NetBeans GUI Builder. Each form uses a simple BorderLayout with a title, placeholder area and Close button. Replace the placeholder area with your controls. Commit the `.java` and matching `.form` together. Use the GUI Builder for generated sections; put event logic outside them. `MainDashboard` uses hand-written Swing and is edited in Source only.
+Each package-info.java explains the package and keeps it present in Git. Model, DAO and service implementations are left to teammates. SQL belongs in database; local connection settings belong in config, outside Source Packages.
 
-Place SQL operations in `dao`, shared records/classes in `model`, and business rules/transactions in `service`. Use prepared statements and try-with-resources. Keep slow database operations off the Swing event thread (for example, use SwingWorker). Orders with details and add-ons should be saved in a single transaction when implemented. Use BigDecimal for money.
+## Module responsibilities
 
-## Database setup (optional for the dashboard)
+| Member | Form pair | Planned tables |
+| --- | --- | --- |
+| HENNIE | CustomerForm.java / CustomerForm.form (Customers) | customers |
+| GHAB | ServiceForm.java / ServiceForm.form (Services) | services |
+| CARRIE ANN | AddOnForm.java / AddOnForm.form (Add-ons) | add_ons |
+| HEDHREIN | OrderForm.java / OrderForm.form (shared Orders & Billing) | orders, order_details, order_detail_add_ons |
+| SHANAIAH | OrderForm.java / OrderForm.form (shared Orders & Billing) | orders, order_details, order_detail_add_ons, shop_policies |
+| ANDRIE | ProcessingForm.java / ProcessingForm.form (Processing) | orders, shop_policies |
+| VN | ShopPolicyForm.java / ShopPolicyForm.form (Shop Policies) | shop_policies |
 
-The SQL reproduces the seven tables, columns, data types and FK links from the supplied Group 4 ERD image:
-`customers`, `orders`, `shop_policies`, `services`, `order_details`, `add_ons`, `order_detail_add_ons`.
-There are no added tables or columns, including no payments table.
+VN also coordinates MainDashboard.java / MainDashboard.form. Customers manages customer records; Services manages prices and load capacity; Add-ons manages extra items; HEDHREIN and SHANAIAH share one OrderForm for bookings, details, extras and billing; Processing manages progress and pickup; Shop Policies manages storage terms. These describe future responsibilities, not implemented features.
 
-The ERD does not define nullability, defaults, auto-increment behavior or delete rules. The starter uses auto-increment INT primary keys, required foreign keys, nullable business fields and restrictive FK deletes/updates. Review these implementation assumptions together before implementing CRUD. The unusual names `free_days_of_ready` and `fee_per_day_if_ready` are preserved from the diagram. Status values, fee formulas, policy defaults and rounding rules still need a group agreement.
+Only dashboard navigation is implemented. Six module canvases are empty. Closing a module leaves the dashboard open. There is no login, CRUD, payment handling or billing calculation yet.
 
-1. Start MySQL 8.0 or newer. In MySQL Workbench, open `database/laundry_database.sql` and execute it against a development server with permission to create the `laundry_db` database and its tables. Use a new, empty database. The script contains no DROP statements and intentionally fails on existing tables rather than silently accepting a conflicting schema.
-2. Alternatively, open the MySQL command-line client and run `SOURCE /absolute/path/to/database/laundry_database.sql;` (use forward slashes for Windows paths in this command).
-3. Create a local application database user with permissions appropriate to development. Each member configures their own credentials. Do not use real customer records as test data.
-4. Copy `config/database.properties.example` to `config/database.properties`. Fill in your local URL, user and password. This local file is ignored by Git, and is read relative to the project root. Java properties files use escaping: double a literal backslash (`\\`) in a password. Environment variables avoid that file-format escaping.
-5. Alternatively set `LAUNDRY_DB_URL`, `LAUNDRY_DB_USER` and `LAUNDRY_DB_PASSWORD` in your environment before starting NetBeans/the app. Each environment variable overrides its corresponding local property. An explicitly empty password is supported; no password or username is hardcoded.
+HEDHREIN coordinates edits to the shared OrderForm pair and owns the complete order transaction. SHANAIAH owns BillingService and the add-on/bill calculation logic used by that screen. Agree on the layout together and hand off form edits sequentially; do not edit the same .java/.form pair concurrently. There is no separate BillingForm. The shared canvas remains empty for the pair to implement. GHAB and CARRIE ANN keep separate catalog forms because services use per-kg pricing/capacity while add-ons use per-unit pricing/availability.
 
-Future DAOs can open a connection with:
+## Manual NetBeans workflow
 
-```java
-try (java.sql.Connection connection =
-        com.group4.laundry.config.DatabaseConnection.open()) {
-    // Use a PreparedStatement and close it and its ResultSet here.
-}
-```
+1. Right-click the appropriate source package > New > JFrame Form. NetBeans creates a Java/form pair. The named pairs are already supplied here.
+2. Open your assigned Java file and select Design. Drag Panel, Label, Button, Text Field and Table controls from the Swing Palette.
+3. Name controls and set labels using Properties. Double-click a button to generate its action handler. Leave generated blocks to GUI Builder.
+4. Add data classes in model, SQL access in dao, and shared business logic in service. UI handlers call these classes. Future DAOs use DatabaseConnection.open(), prepared statements and try-with-resources.
+5. Commit both files of every edited form. Coordinate shared dashboard and database changes.
 
-The MySQL driver is declared in `pom.xml`; do not add downloaded driver JARs manually. The app does not connect at startup. `DatabaseConnection.open()` reports missing configuration when called. Avoid displaying/logging raw driver exceptions because they can include connection details.
+## MySQL / Laragon
 
-Each local database has separate records. GitHub shares source and SQL structure, not live data. To share identical starter records, agree on a separate synthetic seed script later. A shared database server can share live development records if the group chooses that approach.
+The database script reproduces the structure of the local laundry_db without records. Existing local databases do not need reimporting. For another workstation, select a new empty database in phpMyAdmin before importing database/laundry_database.sql. This is not a migration.
 
-## First GitHub upload (leader)
+Copy config/database.properties.example to config/database.properties and enter local credentials. That file is ignored by Git. LAUNDRY_DB_URL, LAUNDRY_DB_USER and LAUNDRY_DB_PASSWORD override the respective settings. No module connects at startup. Never commit credentials or real customer records.
 
-Create an empty GitHub repository named `group4-laundry-management-system`. Leave the initial README, license and .gitignore options unchecked because these files already exist locally. From this project folder (the one containing `pom.xml`):
+## Review checklist
 
-```sh
-git init -b main
-git add .
-git status
-git commit -m "Create Group 4 NetBeans Swing starter"
-git remote add origin https://github.com/YOUR-OWNER/group4-laundry-management-system.git
-git push -u origin main
-```
+Build the project, run the dashboard, check all six buttons, and close each module. Open all seven pairs in NetBeans Design before presenting. Verify package names match this guide. Members submit pull requests for VN’s final review before merging.
 
-Replace `YOUR-OWNER` with your account/organization. Sign in using GitHub's supported authentication when prompted; do not embed a token in the remote URL. Before committing, inspect `git status` and confirm `config/database.properties` is absent. The project is delivered without a pre-created Git history so the group chooses its own author and repository.
+Suggested public repository description: Group 4 Java Swing and MySQL project starter with NetBeans JFrame forms, organized source packages, and module responsibilities.
 
-Invite the other six members as collaborators using the repository's **Settings > Collaborators** (or the organization's access controls). Set `main` to require pull-request reviews if available for your repository/account.
+## Leader review workflow
 
-## Other members: clone and start a branch
-
-```sh
-git clone https://github.com/YOUR-OWNER/group4-laundry-management-system.git
-cd group4-laundry-management-system
-git switch -c feature/customers
-```
-
-Use your assigned branch from the table, then open the cloned folder in NetBeans. Do not create another unrelated NetBeans project or Git repository.
-
-For each change (example for Member 1):
-
-```sh
-git add src/main/java/com/group4/laundry/ui/CustomerForm.java src/main/java/com/group4/laundry/ui/CustomerForm.form
-git commit -m "Build customer form"
-git push -u origin feature/customers
-```
-
-Also stage any DAO, model or service files you actually changed. Open a pull request from the feature branch to `main`. Have another member review it; build and try the application before merging. Shared `pom.xml`, SQL, connection configuration and dashboard changes need coordination. Keep ERD changes out of module work until the group approves them.
-
-After a merge, with a clean working tree:
-
-```sh
-git switch main
-git pull --ff-only origin main
-git switch feature/customers
-git merge main
-```
-
-Resolve conflicts together, then rebuild. Avoid concurrent edits to the same form. Never overwrite another member's work or force-push `main`.
-
-## Initial verification checklist
-
-- Build the project and launch the dashboard.
-- Open all seven module screens and verify each Close button works.
-- Open each module in NetBeans Design; save `.java` and `.form` together.
-- Import SQL into an empty local MySQL database and confirm exactly seven tables.
-- Keep credentials and `target/` out of Git.
-
-See `VERIFICATION.md` for checks performed on this delivered starter.
-
-## Dependency references
-
-Versions are pinned for repeatable builds. Official references: [Maven Compiler Plugin releases](https://github.com/apache/maven-compiler-plugin/releases), [Exec Maven Plugin releases](https://github.com/mojohaus/exec-maven-plugin/releases), [MySQL Connector/J release notes](https://dev.mysql.com/doc/relnotes/connector-j/en/).
+An active main-branch ruleset requires pull requests with one approving collaborator review, dismisses stale approvals after new changes, and requires approval of the latest reviewable push by someone other than its pusher. Force pushes and main deletion are blocked for non-exempt users. Biiiieeen (VN) is the sole explicit always-bypass account and can merge without waiting for another approval. Members still submit PRs for VN’s final review; the exception does not authorize members to bypass review. Keep changes small, explain actual checks, and coordinate shared form edits.

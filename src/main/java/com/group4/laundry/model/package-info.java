@@ -1,2 +1,2 @@
-/** Domain classes shared between forms and data access. Add approved ERD fields here. */
+/** Reserved for data classes representing database records; not implemented. */
 package com.group4.laundry.model;

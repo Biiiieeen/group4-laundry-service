@@ -1,2 +1,2 @@
-/** Business rules and multi-table transactions, separate from Swing event handlers. */
+/** Reserved for validation, calculations and business rules; not implemented. */
 package com.group4.laundry.service;
