@@ -489,103 +489,107 @@
 
       <Layout>
     <DimensionLayout dim="0">
-      <Group type="102" attributes="0">
-          <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-          <Group type="103" groupAlignment="0" attributes="0">
-              <Group type="102" attributes="0">
-                  <Component id="jLabel6" min="-2" pref="90" max="-2" attributes="0"/>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Component id="cmbServiceLine" min="0" pref="200" max="32767" attributes="0"/>
-              </Group>
-              <Group type="102" attributes="0">
-                  <Component id="jLabel7" min="-2" pref="90" max="-2" attributes="0"/>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Component id="cmbAddOn" min="0" pref="200" max="32767" attributes="0"/>
-              </Group>
-              <Group type="102" attributes="0">
-                  <Component id="jLabel8" min="-2" pref="90" max="-2" attributes="0"/>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Component id="spnQuantity" min="-2" pref="79" max="-2" attributes="0"/>
-                  <EmptySpace min="18" pref="18" max="18" attributes="0"/>
-                  <Component id="lblUnitPrice" min="-2" pref="88" max="-2" attributes="0"/>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Component id="txtUnitPrice" min="-2" pref="71" max="-2" attributes="0"/>
-              </Group>
-              <Group type="102" attributes="0">
-                  <Component id="btnAddAddOn" attributes="0"/>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Component id="btnRemoveAddOn" attributes="0"/>
-              </Group>
-              <Component id="jScrollPane4" min="0" pref="481" max="32767" attributes="0"/>
-              <Group type="102" attributes="0">
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="jLabel9" min="-2" pref="110" max="-2" attributes="0"/>
-                      <Component id="jLabel11" min="-2" pref="110" max="-2" attributes="0"/>
+      <Group type="103" groupAlignment="0" attributes="0">
+          <Group type="102" attributes="0">
+              <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Group type="102" attributes="0">
+                      <Component id="jLabel6" min="-2" pref="90" max="-2" attributes="0"/>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Component id="cmbServiceLine" min="0" pref="200" max="32767" attributes="0"/>
                   </Group>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="txtServiceSubtotal" min="-2" pref="81" max="-2" attributes="0"/>
-                      <Component id="txtStorageFee" min="-2" pref="81" max="-2" attributes="0"/>
+                  <Group type="102" attributes="0">
+                      <Component id="jLabel7" min="-2" pref="90" max="-2" attributes="0"/>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Component id="cmbAddOn" min="0" pref="200" max="32767" attributes="0"/>
                   </Group>
-                  <EmptySpace min="18" pref="18" max="18" attributes="0"/>
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="jLabel10" min="-2" pref="110" max="-2" attributes="0"/>
-                      <Component id="jLabel12" min="-2" pref="110" max="-2" attributes="0"/>
+                  <Group type="102" attributes="0">
+                      <Component id="jLabel8" min="-2" pref="90" max="-2" attributes="0"/>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Component id="spnQuantity" min="-2" pref="79" max="-2" attributes="0"/>
+                      <EmptySpace min="18" pref="18" max="18" attributes="0"/>
+                      <Component id="lblUnitPrice" min="-2" pref="88" max="-2" attributes="0"/>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Component id="txtUnitPrice" min="-2" pref="71" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="txtAddOnSubtotal" min="-2" pref="81" max="-2" attributes="0"/>
-                      <Component id="txtTotalAmount" min="-2" pref="81" max="-2" attributes="0"/>
+                  <Group type="102" attributes="0">
+                      <Component id="btnAddAddOn" attributes="0"/>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Component id="btnRemoveAddOn" attributes="0"/>
                   </Group>
+                  <Component id="jScrollPane4" min="0" pref="481" max="32767" attributes="0"/>
+                  <Group type="102" attributes="0">
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="jLabel9" min="-2" pref="110" max="-2" attributes="0"/>
+                          <Component id="jLabel11" min="-2" pref="110" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="txtServiceSubtotal" min="-2" pref="81" max="-2" attributes="0"/>
+                          <Component id="txtStorageFee" min="-2" pref="81" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="18" pref="18" max="18" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="jLabel10" min="-2" pref="110" max="-2" attributes="0"/>
+                          <Component id="jLabel12" min="-2" pref="110" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="txtAddOnSubtotal" min="-2" pref="81" max="-2" attributes="0"/>
+                          <Component id="txtTotalAmount" min="-2" pref="81" max="-2" attributes="0"/>
+                      </Group>
+                  </Group>
+                  <Component id="btnCalculateTotal" attributes="0"/>
               </Group>
-              <Component id="btnCalculateTotal" attributes="0"/>
+              <EmptySpace min="12" pref="12" max="12" attributes="0"/>
           </Group>
-          <EmptySpace min="12" pref="12" max="12" attributes="0"/>
       </Group>
     </DimensionLayout>
     <DimensionLayout dim="1">
-      <Group type="102" attributes="0">
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Group type="103" groupAlignment="3" attributes="0">
-              <Component id="jLabel6" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="cmbServiceLine" min="-2" pref="-1" max="-2" attributes="0"/>
+      <Group type="103" groupAlignment="0" attributes="0">
+          <Group type="102" attributes="0">
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="jLabel6" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="cmbServiceLine" min="-2" pref="-1" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="jLabel7" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="cmbAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="jLabel8" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="spnQuantity" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="lblUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="txtUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="btnAddAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="btnRemoveAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Component id="jScrollPane4" min="-2" pref="70" max="-2" attributes="0"/>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="jLabel9" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="txtServiceSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="jLabel10" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="txtAddOnSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="jLabel11" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="txtStorageFee" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="jLabel12" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="txtTotalAmount" min="-2" pref="-1" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+              <Component id="btnCalculateTotal" min="-2" pref="-1" max="-2" attributes="0"/>
+              <EmptySpace min="6" pref="6" max="6" attributes="0"/>
           </Group>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Group type="103" groupAlignment="3" attributes="0">
-              <Component id="jLabel7" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="cmbAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-          </Group>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Group type="103" groupAlignment="3" attributes="0">
-              <Component id="jLabel8" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="spnQuantity" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="lblUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="txtUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
-          </Group>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Group type="103" groupAlignment="3" attributes="0">
-              <Component id="btnAddAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="btnRemoveAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-          </Group>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Component id="jScrollPane4" min="-2" pref="70" max="-2" attributes="0"/>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Group type="103" groupAlignment="3" attributes="0">
-              <Component id="jLabel9" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="txtServiceSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="jLabel10" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="txtAddOnSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-          </Group>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Group type="103" groupAlignment="3" attributes="0">
-              <Component id="jLabel11" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="txtStorageFee" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="jLabel12" min="-2" pref="-1" max="-2" attributes="0"/>
-              <Component id="txtTotalAmount" min="-2" pref="-1" max="-2" attributes="0"/>
-          </Group>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-          <Component id="btnCalculateTotal" min="-2" pref="-1" max="-2" attributes="0"/>
-          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
       </Group>
     </DimensionLayout>
   </Layout>
