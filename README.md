@@ -47,7 +47,7 @@ Each package-info.java explains the package and keeps it present in Git. Model, 
 
 VN also coordinates MainDashboard.java / MainDashboard.form. Customers manages customer records; Services manages prices and load capacity; Add-ons manages extra items; HEDHREIN and SHANAIAH share one OrderForm for bookings, details, extras and billing; Processing manages progress and pickup; Shop Policies manages storage terms. These describe future responsibilities, not implemented features.
 
-Only dashboard navigation is implemented. Six module canvases are empty. Closing a module leaves the dashboard open. There is no login, CRUD, payment handling or billing calculation yet.
+Dashboard navigation and live order counts are implemented. Shop Policies supports validated add/update, selection, clear and refresh through MySQL. See [Dashboard and Shop Policies](docs/DASHBOARD_SHOP_POLICIES.md) for setup, behavior and checks. Closing a module leaves the dashboard open. Payment tracking is not implemented, so today's sales remains unavailable.
 
 HEDHREIN coordinates edits to the shared OrderForm pair and owns the complete order transaction. SHANAIAH owns BillingService and the add-on/bill calculation logic used by that screen. Agree on the layout together and hand off form edits sequentially; do not edit the same .java/.form pair concurrently. There is no separate BillingForm. The shared canvas remains empty for the pair to implement. GHAB and CARRIE ANN keep separate catalog forms because services use per-kg pricing/capacity while add-ons use per-unit pricing/availability.
 
