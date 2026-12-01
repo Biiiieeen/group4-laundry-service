@@ -1,5 +1,16 @@
 package com.group4.laundry.ui;
 
+import com.group4.laundry.dao.BillingDAO;
+import com.group4.laundry.model.AddOnSelection;
+import com.group4.laundry.service.BillingService;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import com.group4.laundry.config.DatabaseConnection;
+
 /**
  * Shared Orders and Billing design for HEDHREIN and SHANAIAH.
  * A service and its optional add-ons are prepared together before adding an order item.
@@ -9,7 +20,213 @@ public class OrderForm extends javax.swing.JFrame {
     public OrderForm() {
         initComponents();
         setLocationRelativeTo(null);
+        initializeBilling();
     }
+
+    private List<AddOnSelection> activeAddOns = new ArrayList<>();
+    private final List<AddOnSelection> pendingAddOns = new ArrayList<>();
+    private record ServiceChoice(int id, String name, BigDecimal price, BigDecimal capacity) {}
+    private record OrderItem(ServiceChoice service, BigDecimal weight, BigDecimal charge,
+                             List<AddOnSelection> extras) {}
+    private final List<ServiceChoice> services = new ArrayList<>();
+    private final List<OrderItem> items = new ArrayList<>();
+    private int editingIndex = -1;
+
+    private void initializeBilling() {
+        loadActiveAddOns();
+        cmbAddOn.addActionListener(e -> updateAddOnUnitPrice());
+        loadServices();
+        txtStorageFee.setToolTipText("New order: storage fees not yet assessed.");
+        calculateBilling();
+    }
+
+    private void loadServices() {
+        services.clear();
+        cmbService.removeAllItems();
+        cmbService.addItem("Select Service");
+        try (var connection = DatabaseConnection.open();
+             var statement = connection.prepareStatement(
+                 "SELECT service_id, service_name, price_per_kg, max_kg_per_load FROM services ORDER BY service_name, service_id");
+             var rows = statement.executeQuery()) {
+            while (rows.next()) {
+                services.add(new ServiceChoice(rows.getInt(1), rows.getString(2), rows.getBigDecimal(3), rows.getBigDecimal(4)));
+                cmbService.addItem(rows.getString(2));
+            }
+        } catch (SQLException ex) {
+            services.clear();
+            cmbService.removeAllItems();
+            cmbService.addItem("Select Service");
+            showBillingError(ex);
+        }
+    }
+
+    private void showBillingError(Exception ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage(), "Billing Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void addSelectedAddOn() {
+        int index = cmbAddOn.getSelectedIndex() - 1;
+        if (cmbService.getSelectedIndex() <= 0 || index < 0 || index >= activeAddOns.size()) {
+            JOptionPane.showMessageDialog(this, "Select a service and an add-on first.");
+            return;
+        }
+        try {
+            spnQuantity.commitEdit();
+            int quantity = ((Number) spnQuantity.getValue()).intValue();
+            AddOnSelection extra = new BillingDAO().getAddOnSelection(activeAddOns.get(index).getAddOnId(), quantity);
+            if (pendingAddOns.stream().anyMatch(a -> a.getAddOnId() == extra.getAddOnId())) {
+                JOptionPane.showMessageDialog(this, "Add-on already selected. Remove it first to change quantity.");
+                return;
+            }
+            BillingService.calculateAddOnCharge(quantity, extra.getUnitPrice());
+            pendingAddOns.add(extra);
+            renderPending();
+            cmbAddOn.setSelectedIndex(0);
+            spnQuantity.setValue(1);
+        } catch (Exception ex) { showBillingError(ex); }
+    }
+
+    private void renderPending() {
+        DefaultTableModel model = (DefaultTableModel) tblSelectedAddOns.getModel();
+        model.setRowCount(0);
+        for (AddOnSelection extra : pendingAddOns) {
+            model.addRow(new Object[]{extra.getAddOnName(), extra.getQuantity(), extra.getUnitPrice(),
+                BillingService.calculateAddOnCharge(extra.getQuantity(), extra.getUnitPrice())});
+        }
+    }
+
+    private void clearItem() {
+        editingIndex = -1;
+        cmbService.setSelectedIndex(0);
+        txtWeight.setText("");
+        cmbAddOn.setSelectedIndex(0);
+        spnQuantity.setValue(1);
+        pendingAddOns.clear();
+        renderPending();
+        btnAddToOrder.setText("Add to Order");
+    }
+
+    private BigDecimal extrasTotal(List<AddOnSelection> extras) {
+        BigDecimal total = BigDecimal.ZERO.setScale(2);
+        for (AddOnSelection extra : extras) {
+            total = total.add(BillingService.calculateAddOnCharge(extra.getQuantity(), extra.getUnitPrice()));
+        }
+        return total;
+    }
+
+    private void addToOrder() {
+        int index = cmbService.getSelectedIndex() - 1;
+        if (index < 0 || index >= services.size()) {
+            JOptionPane.showMessageDialog(this, "Please select a laundry service.");
+            return;
+        }
+        try {
+            ServiceChoice service = services.get(index);
+            BigDecimal weight = new BigDecimal(txtWeight.getText().trim());
+            BillingService.validateLoadCapacity(weight, service.capacity());
+            BigDecimal charge = BillingService.calculateServiceCharge(weight, service.price());
+            OrderItem item = new OrderItem(service, weight, charge, List.copyOf(pendingAddOns));
+            if (editingIndex >= 0) items.set(editingIndex, item); else items.add(item);
+            clearItem();
+            renderOrderItems();
+        } catch (IllegalArgumentException ex) { showBillingError(ex); }
+    }
+
+    private void renderOrderItems() {
+        DefaultTableModel model = (DefaultTableModel) tblOrderItems.getModel();
+        model.setRowCount(0);
+        for (int i = 0; i < items.size(); i++) {
+            OrderItem item = items.get(i);
+            String extras = item.extras().stream().map(a -> a.getAddOnName() + " x " + a.getQuantity())
+                .collect(java.util.stream.Collectors.joining(", "));
+            model.addRow(new Object[]{i + 1, item.service().name(), item.weight(), extras,
+                item.charge().add(extrasTotal(item.extras()))});
+        }
+        calculateBilling();
+    }
+
+    private void calculateBilling() {
+        BigDecimal service = BigDecimal.ZERO.setScale(2);
+        BigDecimal extras = BigDecimal.ZERO.setScale(2);
+        for (OrderItem item : items) {
+            service = service.add(item.charge());
+            extras = extras.add(extrasTotal(item.extras()));
+        }
+        BigDecimal storage = BigDecimal.ZERO.setScale(2);
+        txtServiceSubtotal.setText(service.toPlainString());
+        txtAddOnSubtotal.setText(extras.toPlainString());
+        txtStorageFee.setText(storage.toPlainString());
+        txtTotalAmount.setText(BillingService.calculateTotal(service, extras, storage).toPlainString());
+    }
+
+    private int selectedOrderItem() {
+        int row = tblOrderItems.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an order item.");
+            return -1;
+        }
+        return tblOrderItems.convertRowIndexToModel(row);
+    }
+
+    private void editItem() {
+        int row = selectedOrderItem();
+        if (row < 0) return;
+        OrderItem item = items.get(row);
+        int serviceIndex = services.indexOf(item.service());
+        if (serviceIndex < 0) { JOptionPane.showMessageDialog(this, "Service is no longer available."); return; }
+        clearItem();
+        editingIndex = row;
+        cmbService.setSelectedIndex(serviceIndex + 1);
+        txtWeight.setText(item.weight().toPlainString());
+        pendingAddOns.addAll(item.extras());
+        renderPending();
+        btnAddToOrder.setText("Update Item");
+    }
+
+    private void updateAddOnUnitPrice() {
+
+    int selectedIndex = cmbAddOn.getSelectedIndex();
+
+    if (selectedIndex <= 0
+            || selectedIndex > activeAddOns.size()) {
+
+        txtUnitPrice.setText("0.00");
+        return;
+    }
+
+    AddOnSelection selectedAddOn =
+            activeAddOns.get(selectedIndex - 1);
+
+    txtUnitPrice.setText(
+            selectedAddOn.getUnitPrice().toPlainString()
+    );
+}
+    private void loadActiveAddOns() {
+
+    cmbAddOn.removeAllItems();
+    cmbAddOn.addItem("Select Add-On");
+
+    try {
+        BillingDAO billingDAO = new BillingDAO();
+
+        activeAddOns = billingDAO.getActiveAddOns();
+
+        for (AddOnSelection addOn : activeAddOns) {
+            cmbAddOn.addItem(addOn.getAddOnName());
+        }
+
+    } catch (SQLException | IllegalArgumentException ex) {
+
+        activeAddOns.clear();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Unable to load add-ons: " + ex.getMessage(),
+                "Billing Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -478,31 +695,40 @@ public class OrderForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnAddAddOnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddAddOnActionPerformed
-        // Functionality will be implemented in a later stage.
+        addSelectedAddOn();
     }//GEN-LAST:event_btnAddAddOnActionPerformed
 
     private void btnRemoveAddOnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveAddOnActionPerformed
-        // Functionality will be implemented in a later stage.
+        int row = tblSelectedAddOns.getSelectedRow();
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Please select an add-on to remove."); return; }
+        pendingAddOns.remove(tblSelectedAddOns.convertRowIndexToModel(row));
+        renderPending();
     }//GEN-LAST:event_btnRemoveAddOnActionPerformed
 
     private void btnClearItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearItemActionPerformed
-        // Functionality will be implemented in a later stage.
+        clearItem();
     }//GEN-LAST:event_btnClearItemActionPerformed
 
     private void btnAddToOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddToOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        addToOrder();
     }//GEN-LAST:event_btnAddToOrderActionPerformed
 
     private void btnEditItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditItemActionPerformed
-        // Functionality will be implemented in a later stage.
+        editItem();
     }//GEN-LAST:event_btnEditItemActionPerformed
 
     private void btnRemoveItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveItemActionPerformed
-        // Functionality will be implemented in a later stage.
+        int row = selectedOrderItem();
+        if (row < 0) return;
+        items.remove(row);
+        clearItem();
+        renderOrderItems();
     }//GEN-LAST:event_btnRemoveItemActionPerformed
 
     private void btnClearOrderItemsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearOrderItemsActionPerformed
-        // Functionality will be implemented in a later stage.
+        items.clear();
+        clearItem();
+        renderOrderItems();
     }//GEN-LAST:event_btnClearOrderItemsActionPerformed
 
     private void btnSearchOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchOrdersActionPerformed
