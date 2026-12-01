@@ -531,6 +531,9 @@
             </Property>
             <Property name="text" type="java.lang.String" value="Refresh"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRefreshActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnMarkClaimed">
           <Properties>
@@ -539,6 +542,9 @@
             </Property>
             <Property name="text" type="java.lang.String" value="Mark Claimed (Pickup)"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMarkClaimedActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnMarkReady">
           <Properties>
@@ -547,6 +553,9 @@
             </Property>
             <Property name="text" type="java.lang.String" value="Mark Ready"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMarkReadyActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnUpdateStage">
           <Properties>
@@ -555,6 +564,9 @@
             </Property>
             <Property name="text" type="java.lang.String" value="Update Stage"/>
           </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnUpdateStageActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>
