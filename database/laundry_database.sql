@@ -94,6 +94,7 @@ CREATE TABLE `services` (
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop_policies` (
   `policy_id` int NOT NULL AUTO_INCREMENT,
+  `policy_name` varchar(100) DEFAULT NULL,
   `free_storage_days` int DEFAULT NULL,
   `reminder_after_days` int DEFAULT NULL,
   `storage_fee_per_day` decimal(10,2) DEFAULT NULL,

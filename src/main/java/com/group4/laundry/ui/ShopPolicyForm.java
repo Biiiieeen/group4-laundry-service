@@ -1,6 +1,11 @@
 package com.group4.laundry.ui;
-/** Empty module. Planned tables: shop_policies. */
+/** Shop policy editor with background persistence and validation. */
 public class ShopPolicyForm extends javax.swing.JFrame {
+    private final com.group4.laundry.service.ShopPolicyService policyService =
+            new com.group4.laundry.service.ShopPolicyService();
+    private java.util.List<com.group4.laundry.model.ShopPolicy> displayedPolicies = java.util.List.of();
+    private com.group4.laundry.model.ShopPolicy selectedPolicy;
+    private boolean policyBusy;
     public ShopPolicyForm() {
         initComponents();
         javax.swing.table.TableCellRenderer headerRenderer =
@@ -14,6 +19,125 @@ public class ShopPolicyForm extends javax.swing.JFrame {
             return header;
         });
         setLocationRelativeTo(null);
+        // Keep handwritten actions outside the NetBeans-generated layout blocks.
+        setTitle("Shop Policies | Group 4");
+        jTable1.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jTable1.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && !policyBusy) selectPolicy();
+        });
+        jButton1.addActionListener(event -> savePolicy(false));
+        jButton2.addActionListener(event -> savePolicy(true));
+        jButton3.addActionListener(event -> clearPolicy());
+        jButton4.addActionListener(event -> refreshPolicies());
+        refreshPolicies();
+    }
+
+    private void selectPolicy() {
+        int row = jTable1.getSelectedRow();
+        if (row < 0) { selectedPolicy = null; return; }
+        var policy = displayedPolicies.get(jTable1.convertRowIndexToModel(row));
+        selectedPolicy = policy;
+        txtPolicyName.setText(policy.name());
+        txtFreeStorageDays.setText(Integer.toString(policy.freeStorageDays()));
+        jTextField1.setText(Integer.toString(policy.reminderAfterDays()));
+        jTextField2.setText(policy.storageFeePerDay() == null ? "" : policy.storageFeePerDay().toPlainString());
+        jTextField3.setText(Integer.toString(policy.reviewAfterDays()));
+    }
+
+    private void clearPolicy() {
+        selectedPolicy = null;
+        jTable1.clearSelection();
+        txtPolicyName.setText("");
+        txtFreeStorageDays.setText("");
+        jTextField1.setText("");
+        jTextField2.setText("");
+        jTextField3.setText("");
+    }
+
+    private void setPolicyBusy(boolean busy) {
+        policyBusy = busy;
+        jButton1.setEnabled(!busy);
+        jButton2.setEnabled(!busy);
+        jButton3.setEnabled(!busy);
+        jButton4.setEnabled(!busy);
+        jTable1.setEnabled(!busy);
+        txtPolicyName.setEnabled(!busy);
+        txtFreeStorageDays.setEnabled(!busy);
+        jTextField1.setEnabled(!busy);
+        jTextField2.setEnabled(!busy);
+        jTextField3.setEnabled(!busy);
+    }
+
+    private void refreshPolicies() {
+        if (policyBusy) return;
+        setPolicyBusy(true);
+        new javax.swing.SwingWorker<java.util.List<com.group4.laundry.model.ShopPolicy>, Void>() {
+            @Override protected java.util.List<com.group4.laundry.model.ShopPolicy> doInBackground() throws Exception {
+                return policyService.listPolicies();
+            }
+            @Override protected void done() {
+                try {
+                    displayedPolicies = get();
+                    var table = (javax.swing.table.DefaultTableModel) jTable1.getModel();
+                    table.setRowCount(0);
+                    for (var policy : displayedPolicies) {
+                        table.addRow(new Object[] { policy.name(), policy.freeStorageDays(),
+                            policy.reminderAfterDays(), policy.storageFeePerDay(), policy.reviewAfterDays() });
+                    }
+                    clearPolicy();
+                } catch (Exception ex) {
+                    showPolicyError("Could not load policies. Check the database connection, then press Refresh.");
+                } finally { setPolicyBusy(false); }
+            }
+        }.execute();
+    }
+
+    private void savePolicy(boolean update) {
+        if (policyBusy) return;
+        final com.group4.laundry.model.ShopPolicy policy;
+        try {
+            if (update && selectedPolicy == null) {
+                throw new IllegalArgumentException("Select a policy from the table first.");
+            }
+            policy = com.group4.laundry.service.ShopPolicyService.validate(
+                    new com.group4.laundry.model.ShopPolicy(update ? selectedPolicy.id() : 0,
+                    txtPolicyName.getText(), Integer.parseInt(txtFreeStorageDays.getText().trim()),
+                    Integer.parseInt(jTextField1.getText().trim()),
+                    new java.math.BigDecimal(jTextField2.getText().trim()),
+                    Integer.parseInt(jTextField3.getText().trim())));
+        } catch (NumberFormatException ex) {
+            showPolicyError("Enter whole numbers for all day fields and a numeric storage fee.");
+            return;
+        } catch (IllegalArgumentException ex) {
+            showPolicyError(ex.getMessage());
+            return;
+        }
+        final var original = selectedPolicy;
+        setPolicyBusy(true);
+        new javax.swing.SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() throws Exception {
+                if (update) policyService.update(policy, original); else policyService.add(policy);
+                return null;
+            }
+            @Override protected void done() {
+                boolean saved = false;
+                try {
+                    get();
+                    saved = true;
+                    clearPolicy();
+                    javax.swing.JOptionPane.showMessageDialog(ShopPolicyForm.this,
+                            update ? "Policy updated." : "Policy added.");
+                } catch (Exception ex) {
+                    showPolicyError("Save could not be confirmed. The record may have changed. Refresh before retrying.");
+                } finally { setPolicyBusy(false); }
+                if (saved) refreshPolicies();
+            }
+        }.execute();
+    }
+
+    private void showPolicyError(String message) {
+        javax.swing.JOptionPane.showMessageDialog(this, message, "Shop Policies",
+                javax.swing.JOptionPane.WARNING_MESSAGE);
     }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
