@@ -1,5 +1,17 @@
 package com.group4.laundry.ui;
 
+import com.group4.laundry.dao.BillingDAO;
+import com.group4.laundry.model.AddOnSelection;
+import com.group4.laundry.service.BillingService;
+import java.math.BigDecimal;
+import java.sql.*;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import com.group4.laundry.config.DatabaseConnection;
+
 /**
  * Shared Orders and Billing design for HEDHREIN and SHANAIAH.
  * A service and its optional add-ons are prepared together before adding an order item.
@@ -8,7 +20,574 @@ package com.group4.laundry.ui;
 public class OrderForm extends javax.swing.JFrame {
     public OrderForm() {
         initComponents();
+        tblSelectedAddOns.getTableHeader().setResizingAllowed(false);
+        tblOrderItems.getTableHeader().setResizingAllowed(false);
+        tblOrders.getTableHeader().setResizingAllowed(false);
+        tblSelectedAddOns.getTableHeader().setReorderingAllowed(false);
+        tblOrderItems.getTableHeader().setReorderingAllowed(false);
+        tblOrders.getTableHeader().setReorderingAllowed(false);
+        customerSearch = new SearchableCustomerCombo(cmbCustomer);
         setLocationRelativeTo(null);
+        initializeBilling();
+        loadCustomers(); loadShopPolicies(); loadOrders();
+    }
+
+    private SearchableCustomerCombo customerSearch;
+    private List<AddOnSelection> activeAddOns = new ArrayList<>();
+    private final List<AddOnSelection> pendingAddOns = new ArrayList<>();
+    private record ServiceChoice(int id, String name, BigDecimal price, BigDecimal capacity) {}
+    private record OrderItem(ServiceChoice service, BigDecimal weight, BigDecimal charge,
+                             List<AddOnSelection> extras) {}
+    private final List<ServiceChoice> services = new ArrayList<>();
+    private final List<OrderItem> items = new ArrayList<>();
+    private int editingIndex = -1;
+
+    private void initializeBilling() {
+        loadActiveAddOns();
+        cmbAddOn.addActionListener(e -> updateAddOnUnitPrice());
+        loadServices();
+        txtStorageFee.setToolTipText("New order: storage fees not yet assessed.");
+        calculateBilling();
+    }
+
+    private void loadServices() {
+        services.clear();
+        cmbService.removeAllItems();
+        cmbService.addItem("Select Service");
+        try (var connection = DatabaseConnection.open();
+             var statement = connection.prepareStatement(
+                 "SELECT service_id, service_name, price_per_kg, max_kg_per_load FROM services ORDER BY service_name, service_id");
+             var rows = statement.executeQuery()) {
+            while (rows.next()) {
+                services.add(new ServiceChoice(rows.getInt(1), rows.getString(2), rows.getBigDecimal(3), rows.getBigDecimal(4)));
+                cmbService.addItem(rows.getString(2));
+            }
+        } catch (SQLException ex) {
+            services.clear();
+            cmbService.removeAllItems();
+            cmbService.addItem("Select Service");
+            showBillingError(ex);
+        }
+    }
+
+    private void showBillingError(Exception ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage(), "Billing Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void addSelectedAddOn() {
+        int index = cmbAddOn.getSelectedIndex() - 1;
+        if (cmbService.getSelectedIndex() <= 0 || index < 0 || index >= activeAddOns.size()) {
+            JOptionPane.showMessageDialog(this, "Select a service and an add-on first.");
+            return;
+        }
+        try {
+            spnQuantity.commitEdit();
+            int quantity = ((Number) spnQuantity.getValue()).intValue();
+            AddOnSelection extra = new BillingDAO().getAddOnSelection(activeAddOns.get(index).getAddOnId(), quantity);
+            if (pendingAddOns.stream().anyMatch(a -> a.getAddOnId() == extra.getAddOnId())) {
+                JOptionPane.showMessageDialog(this, "Add-on already selected. Remove it first to change quantity.");
+                return;
+            }
+            BillingService.calculateAddOnCharge(quantity, extra.getUnitPrice());
+            pendingAddOns.add(extra);
+            renderPending();
+            cmbAddOn.setSelectedIndex(0);
+            spnQuantity.setValue(1);
+        } catch (Exception ex) { showBillingError(ex); }
+    }
+
+    private void renderPending() {
+        DefaultTableModel model = (DefaultTableModel) tblSelectedAddOns.getModel();
+        model.setRowCount(0);
+        for (AddOnSelection extra : pendingAddOns) {
+            model.addRow(new Object[]{extra.getAddOnName(), extra.getQuantity(), extra.getUnitPrice(),
+                BillingService.calculateAddOnCharge(extra.getQuantity(), extra.getUnitPrice())});
+        }
+    }
+
+    private void clearItem() {
+        editingIndex = -1;
+        cmbService.setSelectedIndex(0);
+        txtWeight.setText("");
+        cmbAddOn.setSelectedIndex(0);
+        spnQuantity.setValue(1);
+        pendingAddOns.clear();
+        renderPending();
+        btnAddToOrder.setText("Add to Order");
+    }
+
+    private BigDecimal extrasTotal(List<AddOnSelection> extras) {
+        BigDecimal total = BigDecimal.ZERO.setScale(2);
+        for (AddOnSelection extra : extras) {
+            total = total.add(BillingService.calculateAddOnCharge(extra.getQuantity(), extra.getUnitPrice()));
+        }
+        return total;
+    }
+
+    private void addToOrder() {
+        int index = cmbService.getSelectedIndex() - 1;
+        if (index < 0 || index >= services.size()) {
+            JOptionPane.showMessageDialog(this, "Please select a laundry service.");
+            return;
+        }
+        try {
+            ServiceChoice service = services.get(index);
+            BigDecimal weight = new BigDecimal(txtWeight.getText().trim());
+            BillingService.validateLoadCapacity(weight, service.capacity());
+            BigDecimal charge = BillingService.calculateServiceCharge(weight, service.price());
+            OrderItem item = new OrderItem(service, weight, charge, List.copyOf(pendingAddOns));
+            if (editingIndex >= 0) items.set(editingIndex, item); else items.add(item);
+            clearItem();
+            renderOrderItems();
+        } catch (IllegalArgumentException ex) { showBillingError(ex); }
+    }
+
+    private void renderOrderItems() {
+        DefaultTableModel model = (DefaultTableModel) tblOrderItems.getModel();
+        model.setRowCount(0);
+        for (int i = 0; i < items.size(); i++) {
+            OrderItem item = items.get(i);
+            String extras = item.extras().stream().map(a -> a.getAddOnName() + " x " + a.getQuantity())
+                .collect(java.util.stream.Collectors.joining(", "));
+            model.addRow(new Object[]{i + 1, item.service().name(), item.weight(), extras,
+                item.charge().add(extrasTotal(item.extras()))});
+        }
+        calculateBilling();
+    }
+
+    private void calculateBilling() {
+        BigDecimal service = BigDecimal.ZERO.setScale(2);
+        BigDecimal extras = BigDecimal.ZERO.setScale(2);
+        for (OrderItem item : items) {
+            service = service.add(item.charge());
+            extras = extras.add(extrasTotal(item.extras()));
+        }
+        BigDecimal storage = BigDecimal.ZERO.setScale(2);
+        txtServiceSubtotal.setText(service.toPlainString());
+        txtAddOnSubtotal.setText(extras.toPlainString());
+        txtStorageFee.setText(storage.toPlainString());
+        txtTotalAmount.setText(BillingService.calculateTotal(service, extras, storage).toPlainString());
+    }
+
+    private int selectedOrderItem() {
+        int row = tblOrderItems.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an order item.");
+            return -1;
+        }
+        return tblOrderItems.convertRowIndexToModel(row);
+    }
+
+    private void editItem() {
+        int row = selectedOrderItem();
+        if (row < 0) return;
+        OrderItem item = items.get(row);
+        int serviceIndex = services.indexOf(item.service());
+        if (serviceIndex < 0) { JOptionPane.showMessageDialog(this, "Service is no longer available."); return; }
+        clearItem();
+        editingIndex = row;
+        cmbService.setSelectedIndex(serviceIndex + 1);
+        txtWeight.setText(item.weight().toPlainString());
+        pendingAddOns.addAll(item.extras());
+        renderPending();
+        btnAddToOrder.setText("Update Item");
+    }
+
+    private void updateAddOnUnitPrice() {
+
+    int selectedIndex = cmbAddOn.getSelectedIndex();
+
+    if (selectedIndex <= 0
+            || selectedIndex > activeAddOns.size()) {
+
+        txtUnitPrice.setText("0.00");
+        return;
+    }
+
+    AddOnSelection selectedAddOn =
+            activeAddOns.get(selectedIndex - 1);
+
+    txtUnitPrice.setText(
+            selectedAddOn.getUnitPrice().toPlainString()
+    );
+}
+    private void loadActiveAddOns() {
+
+    cmbAddOn.removeAllItems();
+    cmbAddOn.addItem("Select Add-On");
+
+    try {
+        BillingDAO billingDAO = new BillingDAO();
+
+        activeAddOns = billingDAO.getActiveAddOns();
+
+        for (AddOnSelection addOn : activeAddOns) {
+            cmbAddOn.addItem(addOn.getAddOnName());
+        }
+
+    } catch (SQLException | IllegalArgumentException ex) {
+
+        activeAddOns.clear();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Unable to load add-ons: " + ex.getMessage(),
+                "Billing Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+private void loadCustomers() {
+    List<String> choices = new ArrayList<>();
+
+    String sql = "SELECT customer_id, customer_name "
+               + "FROM customers ORDER BY customer_name";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql);
+         ResultSet rs = stmt.executeQuery()) {
+
+        while (rs.next()) {
+            int id = rs.getInt("customer_id");
+            String name = rs.getString("customer_name");
+
+            choices.add(id + " - " + name);
+        }
+
+        customerSearch.setCustomers(choices);
+
+    } catch (SQLException e) {
+        customerSearch.setCustomers(List.of());
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load customers: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+private void loadShopPolicies() {
+    cmbShopPolicy.removeAllItems();
+    cmbShopPolicy.addItem("Select Policy");
+
+    String sql = "SELECT policy_id, policy_name "
+               + "FROM shop_policies "
+               + "WHERE policy_name IS NOT NULL "
+               + "AND TRIM(policy_name) <> '' "
+               + "ORDER BY policy_name";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql);
+         ResultSet rs = stmt.executeQuery()) {
+
+        while (rs.next()) {
+            int id = rs.getInt("policy_id");
+            String name = rs.getString("policy_name");
+
+            cmbShopPolicy.addItem(id + " - " + name);
+        }
+
+        cmbShopPolicy.setSelectedIndex(0);
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load shop policies: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+private void loadOrders() {
+    loadOrders("");
+}
+
+private void loadOrders(String keyword) {
+
+    DefaultTableModel model =
+            (DefaultTableModel) tblOrders.getModel();
+
+    model.setRowCount(0);
+
+    String sql =
+        "SELECT o.order_id, c.customer_name, "
+      + "p.policy_name, o.order_date, o.status, "
+      + "COALESCE((SELECT SUM(d.weight_kg * d.unit_price) "
+      + "FROM order_details d "
+      + "WHERE d.order_id = o.order_id), 0) "
+      + "+ COALESCE((SELECT SUM(a.quantity * a.unit_price) "
+      + "FROM order_details d "
+      + "JOIN order_detail_add_ons a "
+      + "ON a.detail_id = d.detail_id "
+      + "WHERE d.order_id = o.order_id), 0) "
+      + "AS total_amount "
+      + "FROM orders o "
+      + "JOIN customers c ON o.customer_id = c.customer_id "
+      + "JOIN shop_policies p ON o.policy_id = p.policy_id "
+      + "WHERE CAST(o.order_id AS CHAR) LIKE ? "
+      + "OR c.customer_name LIKE ? "
+      + "OR p.policy_name LIKE ? "
+      + "OR COALESCE(o.status, '') LIKE ? "
+      + "ORDER BY o.order_id DESC";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        String search = "%" + keyword.trim() + "%";
+
+        for (int i = 1; i <= 4; i++) {
+            stmt.setString(i, search);
+        }
+
+        try (ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+
+                BigDecimal total =
+                    rs.getBigDecimal("total_amount");
+
+                java.sql.Timestamp date =
+                    rs.getTimestamp("order_date");
+
+                model.addRow(new Object[] {
+                    rs.getInt("order_id"),
+                    rs.getString("customer_name"),
+                    rs.getString("policy_name"),
+                    total.setScale(
+                        2, RoundingMode.HALF_UP
+                    ).toPlainString(),
+                    date == null ? "" : date.toString(),
+                    rs.getString("status")
+                });
+            }
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load orders: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+
+
+
+private int getSelectedOrderId() {
+
+    int selectedRow = tblOrders.getSelectedRow();
+
+    if (selectedRow == -1) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Please select an order from Order Records."
+        );
+        return -1;
+    }
+
+    int modelRow =
+        tblOrders.convertRowIndexToModel(selectedRow);
+
+    return Integer.parseInt(
+        String.valueOf(
+            tblOrders.getModel().getValueAt(modelRow, 0)
+        )
+    );
+}
+
+
+private void cancelSavedOrder() {
+
+    int orderId = getSelectedOrderId();
+
+    if (orderId == -1) {
+        return;
+    }
+
+    int confirm = JOptionPane.showConfirmDialog(
+        this,
+        "Cancel Order #" + orderId + "?",
+        "Confirm Cancellation",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String sql =
+        "UPDATE orders SET status = 'CANCELLED' "
+      + "WHERE order_id = ? AND status = 'PENDING'";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, orderId);
+
+        int updated = stmt.executeUpdate();
+
+        if (updated == 1) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Order #" + orderId + " cancelled."
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Only PENDING orders can be cancelled."
+            );
+        }
+
+        loadOrders(txtSearchOrders.getText().trim());
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to cancel order: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+private void editSavedOrder() {
+
+    int orderId = getSelectedOrderId();
+
+    if (orderId == -1) {
+        return;
+    }
+
+    if (!customerSearch.hasSelectedCustomer() ||
+        cmbShopPolicy.getSelectedIndex() <= 0) {
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Select the new customer and shop policy first."
+        );
+        return;
+    }
+
+    int customerId;
+    int policyId;
+
+    try {
+        String customer =
+            (String) cmbCustomer.getSelectedItem();
+
+        String policy =
+            (String) cmbShopPolicy.getSelectedItem();
+
+        customerId = Integer.parseInt(
+            customer.split(" - ", 2)[0]
+        );
+
+        policyId = Integer.parseInt(
+            policy.split(" - ", 2)[0]
+        );
+
+    } catch (RuntimeException e) {
+        JOptionPane.showMessageDialog(
+            this, "Invalid customer or policy."
+        );
+        return;
+    }
+
+    int confirm = JOptionPane.showConfirmDialog(
+        this,
+        "Update the customer and policy for Order #"
+        + orderId + "?\nService items will not change.",
+        "Confirm Edit",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String sql =
+        "UPDATE orders o "
+      + "JOIN shop_policies p ON p.policy_id = ? "
+      + "SET o.customer_id = ?, o.policy_id = ?, "
+      + "o.free_days_of_ready = p.free_storage_days, "
+      + "o.fee_per_day_if_ready = p.storage_fee_per_day "
+      + "WHERE o.order_id = ? "
+      + "AND o.status = 'PENDING'";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, policyId);
+        stmt.setInt(2, customerId);
+        stmt.setInt(3, policyId);
+        stmt.setInt(4, orderId);
+
+        int updated = stmt.executeUpdate();
+
+        if (updated == 1) {
+            JOptionPane.showMessageDialog(
+                this, "Order information updated!"
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Order could not be updated. "
+                + "Only PENDING orders can be edited."
+            );
+        }
+
+        loadOrders(txtSearchOrders.getText().trim());
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to edit order: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+    private void saveIntegratedOrder() {
+        if (items.isEmpty() || !customerSearch.hasSelectedCustomer() || cmbShopPolicy.getSelectedIndex() <= 0) {
+            JOptionPane.showMessageDialog(this, "Select a customer, policy, and at least one order item."); return;
+        }
+        try (Connection conn = DatabaseConnection.open()) {
+            conn.setAutoCommit(false);
+            try {
+                int customer = Integer.parseInt(cmbCustomer.getSelectedItem().toString().split(" - ",2)[0]);
+                int policy = Integer.parseInt(cmbShopPolicy.getSelectedItem().toString().split(" - ",2)[0]);
+                int orderId;
+                try (PreparedStatement ps=conn.prepareStatement("INSERT INTO orders (customer_id,policy_id,order_date,status) VALUES (?,?,NOW(),'PENDING')", Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setInt(1,customer); ps.setInt(2,policy); ps.executeUpdate();
+                    try(ResultSet keys=ps.getGeneratedKeys()){ if(!keys.next()) throw new SQLException("Missing order ID"); orderId=keys.getInt(1); }
+                }
+                for(OrderItem item:items) {
+                    BigDecimal weight=item.weight().setScale(3,RoundingMode.UNNECESSARY);
+                    try(PreparedStatement ps=conn.prepareStatement("INSERT INTO order_details (order_id,service_id,weight_kg,unit_price,load_capacity_kg) VALUES (?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)) {
+                        ps.setInt(1,orderId); ps.setInt(2,item.service().id()); ps.setBigDecimal(3,weight); ps.setBigDecimal(4,item.service().price()); ps.setBigDecimal(5,item.service().capacity()); ps.executeUpdate();
+                        try(ResultSet keys=ps.getGeneratedKeys()) {
+                            if(!keys.next()) throw new SQLException("Missing item ID"); int detail=keys.getInt(1);
+                            for(AddOnSelection extra:item.extras()) {
+                                new BillingDAO().getAddOnSelection(extra.getAddOnId(),extra.getQuantity());
+                                try(PreparedStatement a=conn.prepareStatement("INSERT INTO order_detail_add_ons (detail_id,add_on_id,quantity,unit_price) VALUES (?,?,?,?)")) {
+                                    a.setInt(1,detail); a.setInt(2,extra.getAddOnId()); a.setInt(3,extra.getQuantity()); a.setBigDecimal(4,extra.getUnitPrice()); a.executeUpdate();
+                                }
+                            }
+                        }
+                    }
+                }
+                conn.commit(); items.clear(); clearItem(); renderOrderItems(); loadOrders(); JOptionPane.showMessageDialog(this,"Order #"+orderId+" saved.");
+            } catch(Exception ex) { conn.rollback(); throw ex; }
+        } catch(Exception ex) { showBillingError(ex); }
     }
 
     @SuppressWarnings("unchecked")
@@ -478,51 +1057,60 @@ public class OrderForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnAddAddOnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddAddOnActionPerformed
-        // Functionality will be implemented in a later stage.
+        addSelectedAddOn();
     }//GEN-LAST:event_btnAddAddOnActionPerformed
 
     private void btnRemoveAddOnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveAddOnActionPerformed
-        // Functionality will be implemented in a later stage.
+        int row = tblSelectedAddOns.getSelectedRow();
+        if (row < 0) { JOptionPane.showMessageDialog(this, "Please select an add-on to remove."); return; }
+        pendingAddOns.remove(tblSelectedAddOns.convertRowIndexToModel(row));
+        renderPending();
     }//GEN-LAST:event_btnRemoveAddOnActionPerformed
 
     private void btnClearItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearItemActionPerformed
-        // Functionality will be implemented in a later stage.
+        clearItem();
     }//GEN-LAST:event_btnClearItemActionPerformed
 
     private void btnAddToOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddToOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        addToOrder();
     }//GEN-LAST:event_btnAddToOrderActionPerformed
 
     private void btnEditItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditItemActionPerformed
-        // Functionality will be implemented in a later stage.
+        editItem();
     }//GEN-LAST:event_btnEditItemActionPerformed
 
     private void btnRemoveItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveItemActionPerformed
-        // Functionality will be implemented in a later stage.
+        int row = selectedOrderItem();
+        if (row < 0) return;
+        items.remove(row);
+        clearItem();
+        renderOrderItems();
     }//GEN-LAST:event_btnRemoveItemActionPerformed
 
     private void btnClearOrderItemsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearOrderItemsActionPerformed
-        // Functionality will be implemented in a later stage.
+        items.clear();
+        clearItem();
+        renderOrderItems();
     }//GEN-LAST:event_btnClearOrderItemsActionPerformed
 
     private void btnSearchOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchOrdersActionPerformed
-        // Functionality will be implemented in a later stage.
+        loadOrders(txtSearchOrders.getText().trim());
     }//GEN-LAST:event_btnSearchOrdersActionPerformed
 
     private void btnSaveOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        saveIntegratedOrder();
     }//GEN-LAST:event_btnSaveOrderActionPerformed
 
     private void btnEditOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        editSavedOrder();
     }//GEN-LAST:event_btnEditOrderActionPerformed
 
     private void btnCancelOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        cancelSavedOrder();
     }//GEN-LAST:event_btnCancelOrderActionPerformed
 
     private void btnRefreshOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshOrdersActionPerformed
-        // Functionality will be implemented in a later stage.
+        loadCustomers(); loadShopPolicies(); loadOrders();
     }//GEN-LAST:event_btnRefreshOrdersActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

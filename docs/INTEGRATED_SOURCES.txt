@@ -1,0 +1,11 @@
+Member PR snapshots used for this integrated testing copy:
+
+PR #19: https://github.com/Biiiieeen/group4-laundry-service/pull/19 (92f193b38065c128f5dc060a8d4a8b013a17f8e7)
+PR #20: https://github.com/Biiiieeen/group4-laundry-service/pull/20 (869afab13f91e4eeb9b62ee663b698386f46ce84)
+PR #21: https://github.com/Biiiieeen/group4-laundry-service/pull/21 (ccf65e37f72312853e09bdf6a19838319b988418)
+PR #22: https://github.com/Biiiieeen/group4-laundry-service/pull/22 (7dc9487f5d4c5c9902d8d0b10b62dd0154b7b1a2)
+PR #23: https://github.com/Biiiieeen/group4-laundry-service/pull/23 (5fbcc18fd88648a38e5acbd84a4bfcba6afb4764)
+PR #24: https://github.com/Biiiieeen/group4-laundry-service/pull/24 (089e56df638220517439852c06f2579620d47b87)
+PR #25: https://github.com/Biiiieeen/group4-laundry-service/pull/25 (da93ce5b1af6cbe08a5113680cdd58cfd282f2a7)
+
+This branch integrates code from these snapshots and applies local fixes; it does not change or close the original PRs.

@@ -1,11 +1,338 @@
 package com.group4.laundry.ui;
+import com.group4.laundry.model.Service;
+import com.group4.laundry.service.ServiceManager;
 
-/** Service management design. Actions and persistence are future work. */
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
+
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+/** Services functions restored from GHAB's saved implementation for validation. */
 public class ServiceForm extends javax.swing.JFrame {
+    private final ServiceManager serviceManager =
+            new ServiceManager();
+
+    private DefaultTableModel tableModel;
+    private boolean busy = false;
+
     public ServiceForm() {
         initComponents();
+        tblServices.getTableHeader().setResizingAllowed(false);
+        tblServices.getTableHeader().setReorderingAllowed(false);
         setLocationRelativeTo(null);
+        initializeServiceForm();
     }
+private void initializeServiceForm() {
+
+        jTextField2.setEditable(false);
+
+        tableModel =
+                (DefaultTableModel) tblServices.getModel();
+
+        tableModel.setRowCount(0);
+
+        tblServices.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION);
+
+        tblServices.setAutoCreateRowSorter(true);
+
+
+        // Connect action buttons.
+        btnAdd1.addActionListener(e -> addService());
+        btnUpdate.addActionListener(e -> updateService());
+        btnDelete.addActionListener(e -> deleteService());
+        btnClear.addActionListener(e -> clearFields());
+
+        btnAdd5.addActionListener(e -> {
+            jTextField5.setText("");
+            loadServices("");
+        });
+
+        jTextField5.addActionListener(e ->
+                loadServices(jTextField5.getText()));
+
+        // Populate fields when selecting a table row.
+        tblServices.getSelectionModel()
+                .addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting() && !busy) {
+                selectService();
+            }
+        });
+
+        clearFields();
+        loadServices("");
+    }
+
+    // Retrieve services from the database.
+    private void loadServices(String keyword) {
+
+        runDatabaseTask(
+                () -> serviceManager.searchServices(keyword),
+                services -> {
+                    clearFields();
+                    displayServices(services);
+                }
+        );
+    }
+
+    // Display service records in the JTable.
+    private void displayServices(List<Service> services) {
+
+        tableModel.setRowCount(0);
+
+        for (Service service : services) {
+
+            tableModel.addRow(new Object[]{
+                service.getServiceId(),
+                service.getServiceName(),
+                service.getPricePerKg(),
+                service.getMaxKgPerLoad()
+            });
+        }
+    }
+
+    // Add a new service.
+    private void addService() {
+
+        String name = jTextField1.getText();
+        String price = jTextField3.getText();
+        String capacity = jTextField4.getText();
+
+        runDatabaseTask(
+                () -> serviceManager.addService(
+                        name, price, capacity),
+                success -> {
+
+                    if (success) {
+                        showMessage(
+                                "Service added successfully.");
+
+                        clearFields();
+                        jTextField5.setText("");
+                        loadServices("");
+                    } else {
+                        showMessage("Service was not added.");
+                    }
+                }
+        );
+    }
+
+    // Update the selected service.
+    private void updateService() {
+
+        if (jTextField2.getText().isBlank()) {
+            showMessage("Please select a service to update.");
+            return;
+        }
+
+        int id = Integer.parseInt(jTextField2.getText());
+
+        String name = jTextField1.getText();
+        String price = jTextField3.getText();
+        String capacity = jTextField4.getText();
+
+        runDatabaseTask(
+                () -> serviceManager.updateService(
+                        id, name, price, capacity),
+                success -> {
+
+                    if (success) {
+                        showMessage(
+                                "Service updated successfully.");
+
+                        clearFields();
+                        jTextField5.setText("");
+                        loadServices("");
+                    } else {
+                        showMessage(
+                                "No service was updated.");
+                    }
+                }
+        );
+    }
+
+    // Safely delete a selected service.
+    private void deleteService() {
+
+        if (jTextField2.getText().isBlank()) {
+            showMessage("Please select a service to delete.");
+            return;
+        }
+
+        int id = Integer.parseInt(jTextField2.getText());
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete this service?",
+                "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        runDatabaseTask(
+                () -> serviceManager.deleteService(id),
+                success -> {
+
+                    if (success) {
+                        showMessage(
+                                "Service deleted successfully.");
+
+                        clearFields();
+                        jTextField5.setText("");
+                        loadServices("");
+                    } else {
+                        showMessage(
+                                "Service was not deleted.");
+                    }
+                }
+        );
+    }
+
+    // Populate the input fields from the selected row.
+    private void selectService() {
+
+        int selectedRow = tblServices.getSelectedRow();
+
+        if (selectedRow == -1) {
+            return;
+        }
+
+        int row = tblServices.convertRowIndexToModel(
+                selectedRow);
+
+        jTextField2.setText(
+                tableModel.getValueAt(row, 0).toString());
+
+        jTextField1.setText(
+                tableModel.getValueAt(row, 1).toString());
+
+        jTextField3.setText(
+                tableModel.getValueAt(row, 2).toString());
+
+        jTextField4.setText(
+                tableModel.getValueAt(row, 3).toString());
+    }
+
+    // Clear all service input fields.
+    private void clearFields() {
+
+        tblServices.clearSelection();
+
+        jTextField2.setText("");
+        jTextField1.setText("");
+        jTextField3.setText("");
+        jTextField4.setText("");
+
+        jTextField1.requestFocusInWindow();
+    }
+
+    // Display information messages.
+    private void showMessage(String message) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Service Management",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    // Disable controls during database operations.
+    private void setBusy(boolean value) {
+
+        busy = value;
+
+        btnAdd1.setEnabled(!value);
+        btnUpdate.setEnabled(!value);
+        btnDelete.setEnabled(!value);
+        btnClear.setEnabled(!value);
+        btnSearch.setEnabled(!value);
+        btnAdd5.setEnabled(!value);
+
+        jTextField1.setEnabled(!value);
+        jTextField3.setEnabled(!value);
+        jTextField4.setEnabled(!value);
+        jTextField5.setEnabled(!value);
+
+        tblServices.setEnabled(!value);
+    }
+
+    // Execute database operations outside the Swing EDT.
+    private <T> void runDatabaseTask(
+            Callable<T> task,
+            Consumer<T> onSuccess) {
+
+        if (busy) {
+            return;
+        }
+
+        setBusy(true);
+
+        new SwingWorker<T, Void>() {
+
+            @Override
+            protected T doInBackground() throws Exception {
+
+                return task.call();
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+
+                    T result = get();
+
+                    setBusy(false);
+                    onSuccess.accept(result);
+
+                } catch (InterruptedException ex) {
+
+                    Thread.currentThread().interrupt();
+                    setBusy(false);
+
+                    showMessage("Operation interrupted.");
+
+                } catch (ExecutionException ex) {
+
+                    setBusy(false);
+
+                    Throwable cause = ex.getCause();
+
+                    String message;
+
+                    if (cause instanceof IllegalArgumentException
+                            || cause instanceof IllegalStateException) {
+
+                        message = cause.getMessage();
+
+                    } else {
+
+                        message = "Database operation failed. "
+                                + cause.getMessage();
+                    }
+
+                    JOptionPane.showMessageDialog(
+                            ServiceForm.this,
+                            message,
+                            "Operation Failed",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+
+        }.execute();
+    }
+
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -63,35 +390,30 @@ public class ServiceForm extends javax.swing.JFrame {
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap(23, Short.MAX_VALUE)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel3)
-                            .addComponent(jLabel2)
-                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(29, 29, 29))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(62, 62, 62))
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(180, 180, 180)
-                .addComponent(btnAdd1)
-                .addGap(18, 18, 18)
-                .addComponent(btnUpdate)
-                .addGap(18, 18, 18)
-                .addComponent(btnDelete)
-                .addGap(18, 18, 18)
-                .addComponent(btnClear)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(24, 24, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(18, 18, 18)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(24, 24, Short.MAX_VALUE))
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(24, 24, Short.MAX_VALUE)
+                    .addComponent(btnAdd1)
+                    .addGap(18, 18, 18)
+                    .addComponent(btnUpdate)
+                    .addGap(18, 18, 18)
+                    .addComponent(btnDelete)
+                    .addGap(18, 18, 18)
+                    .addComponent(btnClear)
+                    .addGap(24, 24, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -204,7 +526,7 @@ public class ServiceForm extends javax.swing.JFrame {
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
 
-        // Functionality will be implemented in a later stage.
+        loadServices(jTextField5.getText());
     }//GEN-LAST:event_btnSearchActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
