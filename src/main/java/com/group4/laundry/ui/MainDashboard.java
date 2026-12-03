@@ -1,11 +1,54 @@
 package com.group4.laundry.ui;
-/** Simple menu using standard Swing Palette components. */
+/** Dashboard with background, read-only order totals. */
 public class MainDashboard extends javax.swing.JFrame {
+    private boolean summaryLoading;
     public MainDashboard() {
         initComponents();
         setSize(960, 520);
         setMinimumSize(new java.awt.Dimension(900, 520));
         setLocationRelativeTo(null);
+        // Refresh on opening/returning to the dashboard without blocking Swing.
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override public void windowActivated(java.awt.event.WindowEvent event) {
+                refreshSummary();
+            }
+        });
+    }
+
+    private void refreshSummary() {
+        if (summaryLoading) return;
+        summaryLoading = true;
+        refreshSummaryButton.setEnabled(false);
+        ordersCardValue.setText("—");
+        processingCardValue.setText("—");
+        pickupCardValue.setText("—");
+        summaryNote.setText("Loading dashboard summary...");
+        salesCardValue.setText("—");
+        salesCardDetail.setText("Payment records unavailable");
+        new javax.swing.SwingWorker<com.group4.laundry.dao.DashboardDAO.Summary, Void>() {
+            @Override protected com.group4.laundry.dao.DashboardDAO.Summary doInBackground() throws Exception {
+                // DATETIME values represent local shop times.
+                return new com.group4.laundry.dao.DashboardDAO().loadSummary(
+                        java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")));
+            }
+            @Override protected void done() {
+                try {
+                    var summary = get();
+                    ordersCardValue.setText(Long.toString(summary.ordersToday()));
+                    processingCardValue.setText(Long.toString(summary.processing()));
+                    pickupCardValue.setText(Long.toString(summary.ready()));
+                    summaryNote.setText("Updated " + java.time.LocalTime.now().withNano(0) + " | Shop day: Asia/Shanghai");
+                } catch (Exception ex) {
+                    ordersCardValue.setText("—");
+                    processingCardValue.setText("—");
+                    pickupCardValue.setText("—");
+                    summaryNote.setText("Summary unavailable. Check the database configuration and connection.");
+                } finally {
+                    summaryLoading = false;
+                    refreshSummaryButton.setEnabled(true);
+                }
+            }
+        }.execute();
     }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -41,6 +84,7 @@ public class MainDashboard extends javax.swing.JFrame {
         bookingStep = new javax.swing.JLabel();
         processingStep = new javax.swing.JLabel();
         pickupStep = new javax.swing.JLabel();
+        refreshSummaryButton = new javax.swing.JButton();
         summaryNote = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -48,7 +92,7 @@ public class MainDashboard extends javax.swing.JFrame {
 
         titleLabel.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
         titleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        titleLabel.setText("LAUNDRY SERVICE MANAGEMENT SYSTEM");
+        titleLabel.setText("LUMIBAO'S LAUNDRY SERVICE MANAGEMENT SYSTEM");
         titleLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 10, 10));
         getContentPane().add(titleLabel, java.awt.BorderLayout.NORTH);
 
@@ -85,81 +129,106 @@ public class MainDashboard extends javax.swing.JFrame {
         overviewPanel.setLayout(new java.awt.BorderLayout(0, 12));
 
         introPanel.setLayout(new java.awt.GridLayout(2, 1, 0, 5));
+
         welcomeLabel.setText("Daily Summary");
-        welcomeLabel.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        welcomeLabel.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
         introPanel.add(welcomeLabel);
+
         overviewSubtitle.setText("Select a module to manage laundry records.");
-        overviewSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        overviewSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         introPanel.add(overviewSubtitle);
+
         overviewPanel.add(introPanel, java.awt.BorderLayout.NORTH);
 
         summaryPanel.setLayout(new java.awt.GridLayout(2, 2, 14, 12));
-        salesCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Today's sales", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
-        salesCard.setLayout(new java.awt.GridLayout(2, 1, 0, 0));
+
+        salesCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Today's sales", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
+        salesCard.setLayout(new java.awt.GridLayout(2, 1));
+
         salesCardValue.setText("—");
-        salesCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        salesCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         salesCardValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         salesCard.add(salesCardValue);
+
         salesCardDetail.setText("Sales recorded today");
-        salesCardDetail.setFont(new java.awt.Font("Segoe UI", 0, 12));
         salesCardDetail.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         salesCard.add(salesCardDetail);
+
         summaryPanel.add(salesCard);
-        ordersCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Today's orders", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
-        ordersCard.setLayout(new java.awt.GridLayout(2, 1, 0, 0));
+
+        ordersCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Today's orders", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
+        ordersCard.setLayout(new java.awt.GridLayout(2, 1));
+
         ordersCardValue.setText("—");
-        ordersCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        ordersCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         ordersCardValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         ordersCard.add(ordersCardValue);
+
         ordersCardDetail.setText("Orders received today");
-        ordersCardDetail.setFont(new java.awt.Font("Segoe UI", 0, 12));
         ordersCardDetail.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         ordersCard.add(ordersCardDetail);
+
         summaryPanel.add(ordersCard);
-        processingCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In processing", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
-        processingCard.setLayout(new java.awt.GridLayout(2, 1, 0, 0));
+
+        processingCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "In processing", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
+        processingCard.setLayout(new java.awt.GridLayout(2, 1));
+
         processingCardValue.setText("—");
-        processingCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        processingCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         processingCardValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         processingCard.add(processingCardValue);
+
         processingCardDetail.setText("Orders being washed, dried or folded");
-        processingCardDetail.setFont(new java.awt.Font("Segoe UI", 0, 12));
         processingCardDetail.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         processingCard.add(processingCardDetail);
+
         summaryPanel.add(processingCard);
-        pickupCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Ready for pickup", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
-        pickupCard.setLayout(new java.awt.GridLayout(2, 1, 0, 0));
+
+        pickupCard.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Ready for pickup", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
+        pickupCard.setLayout(new java.awt.GridLayout(2, 1));
+
         pickupCardValue.setText("—");
-        pickupCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        pickupCardValue.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         pickupCardValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         pickupCard.add(pickupCardValue);
+
         pickupCardDetail.setText("Orders awaiting collection");
-        pickupCardDetail.setFont(new java.awt.Font("Segoe UI", 0, 12));
         pickupCardDetail.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         pickupCard.add(pickupCardDetail);
+
         summaryPanel.add(pickupCard);
+
         overviewPanel.add(summaryPanel, java.awt.BorderLayout.CENTER);
-        workflowPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Laundry Workflow", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
+
+        workflowPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Laundry Workflow", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
         workflowPanel.setLayout(new java.awt.BorderLayout(0, 8));
 
         workflowSteps.setLayout(new java.awt.GridLayout(1, 3, 12, 0));
+
         bookingStep.setText("<html><b>1. Book an order</b><br>Customer, services &amp; billing</html>");
-        bookingStep.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        bookingStep.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         bookingStep.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
         workflowSteps.add(bookingStep);
+
         processingStep.setText("<html><b>2. Process laundry</b><br>Wash, dry &amp; fold</html>");
-        processingStep.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        processingStep.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         processingStep.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
         workflowSteps.add(processingStep);
+
         pickupStep.setText("<html><b>3. Complete pickup</b><br>Mark ready &amp; claimed</html>");
-        pickupStep.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        pickupStep.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         pickupStep.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
         workflowSteps.add(pickupStep);
+
         workflowPanel.add(workflowSteps, java.awt.BorderLayout.CENTER);
-        summaryNote.setText("Summary values will appear when records are available.");
-        summaryNote.setFont(new java.awt.Font("Segoe UI", 0, 12));
+
+        refreshSummaryButton.setText("Refresh summary");
+        refreshSummaryButton.addActionListener(this::refreshSummaryButtonActionPerformed);
+        workflowPanel.add(refreshSummaryButton, java.awt.BorderLayout.NORTH);
         workflowPanel.add(summaryNote, java.awt.BorderLayout.SOUTH);
+
         overviewPanel.add(workflowPanel, java.awt.BorderLayout.SOUTH);
+
         getContentPane().add(overviewPanel, java.awt.BorderLayout.CENTER);
 
         pack();
@@ -182,37 +251,41 @@ public class MainDashboard extends javax.swing.JFrame {
     private void shopPolicyFormButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_shopPolicyFormButtonActionPerformed
         new ShopPolicyForm().setVisible(true);
     }//GEN-LAST:event_shopPolicyFormButtonActionPerformed
+    private void refreshSummaryButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshSummaryButtonActionPerformed
+        refreshSummary();
+    }//GEN-LAST:event_refreshSummaryButtonActionPerformed
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addOnFormButton;
+    private javax.swing.JLabel bookingStep;
     private javax.swing.JButton customerFormButton;
+    private javax.swing.JPanel introPanel;
     private javax.swing.JPanel navigationPanel;
     private javax.swing.JButton orderFormButton;
+    private javax.swing.JPanel ordersCard;
+    private javax.swing.JLabel ordersCardDetail;
+    private javax.swing.JLabel ordersCardValue;
+    private javax.swing.JPanel overviewPanel;
+    private javax.swing.JLabel overviewSubtitle;
+    private javax.swing.JPanel pickupCard;
+    private javax.swing.JLabel pickupCardDetail;
+    private javax.swing.JLabel pickupCardValue;
+    private javax.swing.JLabel pickupStep;
+    private javax.swing.JPanel processingCard;
+    private javax.swing.JLabel processingCardDetail;
+    private javax.swing.JLabel processingCardValue;
     private javax.swing.JButton processingFormButton;
+    private javax.swing.JLabel processingStep;
+    private javax.swing.JButton refreshSummaryButton;
+    private javax.swing.JPanel salesCard;
+    private javax.swing.JLabel salesCardDetail;
+    private javax.swing.JLabel salesCardValue;
     private javax.swing.JButton serviceFormButton;
     private javax.swing.JButton shopPolicyFormButton;
-    private javax.swing.JLabel titleLabel;
-    private javax.swing.JPanel overviewPanel;
-    private javax.swing.JPanel introPanel;
-    private javax.swing.JLabel welcomeLabel;
-    private javax.swing.JLabel overviewSubtitle;
+    private javax.swing.JLabel summaryNote;
     private javax.swing.JPanel summaryPanel;
-    private javax.swing.JPanel salesCard;
-    private javax.swing.JLabel salesCardValue;
-    private javax.swing.JLabel salesCardDetail;
-    private javax.swing.JPanel ordersCard;
-    private javax.swing.JLabel ordersCardValue;
-    private javax.swing.JLabel ordersCardDetail;
-    private javax.swing.JPanel processingCard;
-    private javax.swing.JLabel processingCardValue;
-    private javax.swing.JLabel processingCardDetail;
-    private javax.swing.JPanel pickupCard;
-    private javax.swing.JLabel pickupCardValue;
-    private javax.swing.JLabel pickupCardDetail;
+    private javax.swing.JLabel titleLabel;
+    private javax.swing.JLabel welcomeLabel;
     private javax.swing.JPanel workflowPanel;
     private javax.swing.JPanel workflowSteps;
-    private javax.swing.JLabel bookingStep;
-    private javax.swing.JLabel processingStep;
-    private javax.swing.JLabel pickupStep;
-    private javax.swing.JLabel summaryNote;
     // End of variables declaration//GEN-END:variables
 }

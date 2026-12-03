@@ -19,87 +19,103 @@
     <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
     <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
   </AuxValues>
-  <Layout><DimensionLayout dim="0">
+
+  <Layout>
+    <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" attributes="0">
               <EmptySpace min="16" pref="16" max="16" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="lblTitle" min="0" pref="1000" max="32767" attributes="0"/>
-                  <Component id="pnlOrderInformation" min="0" pref="1000" max="32767" attributes="0"/>
-                  <Component id="pnlServiceEditor" min="0" pref="1000" max="32767" attributes="0"/>
+                  <Component id="pnlOrderInformation" min="0" max="32767" attributes="0"/>
+                  <Component id="pnlServiceEditor" min="0" max="32767" attributes="0"/>
                   <Group type="102" attributes="0">
-                      <Component id="pnlOrderItems" min="0" pref="710" max="32767" attributes="0"/>
+                      <Component id="pnlOrderItems" min="0" max="32767" attributes="0"/>
                       <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                      <Component id="pnlBillingSummary" min="-2" pref="278" max="-2" attributes="0"/>
+                      <Component id="pnlBillingSummary" min="-2" max="-2" attributes="0"/>
                   </Group>
-                  <Component id="pnlOrderRecords" min="0" pref="1000" max="32767" attributes="0"/>
-                  <Component id="pnlOrderActions" min="0" pref="1000" max="32767" attributes="0"/>
+                  <Component id="pnlOrderRecords" min="0" max="32767" attributes="0"/>
+                  <Component id="pnlOrderActions" min="0" max="32767" attributes="0"/>
               </Group>
               <EmptySpace min="16" pref="16" max="16" attributes="0"/>
           </Group>
       </Group>
-  </DimensionLayout><DimensionLayout dim="1">
+    </DimensionLayout>
+    <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" attributes="0">
               <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-              <Component id="lblTitle" min="-2" pref="-1" max="-2" attributes="0"/>
+              <Component id="lblTitle" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-              <Component id="pnlOrderInformation" min="-2" pref="-1" max="-2" attributes="0"/>
+              <Component id="pnlOrderInformation" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-              <Component id="pnlServiceEditor" min="-2" pref="-1" max="-2" attributes="0"/>
+              <Component id="pnlServiceEditor" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
-                  <Component id="pnlOrderItems" min="0" pref="138" max="32767" attributes="0"/>
-                  <Component id="pnlBillingSummary" min="-2" pref="-1" max="-2" attributes="0"/>
+                  <Component id="pnlOrderItems" min="0" max="32767" attributes="0"/>
+                  <Component id="pnlBillingSummary" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-              <Component id="pnlOrderRecords" min="0" pref="138" max="32767" attributes="0"/>
+              <Component id="pnlOrderRecords" min="0" max="32767" attributes="0"/>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-              <Component id="pnlOrderActions" min="-2" pref="-1" max="-2" attributes="0"/>
+              <Component id="pnlOrderActions" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="12" pref="12" max="12" attributes="0"/>
           </Group>
       </Group>
-  </DimensionLayout></Layout>
+    </DimensionLayout>
+  </Layout>
   <SubComponents>
     <Component class="javax.swing.JLabel" name="lblTitle">
       <Properties>
-        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="Segoe UI" size="22" style="1"/></Property>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Segoe UI" size="22" style="1"/>
+        </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
         <Property name="text" type="java.lang.String" value="ORDERS &amp; BILLING"/>
       </Properties>
     </Component>
     <Container class="javax.swing.JPanel" name="pnlOrderInformation">
       <Properties>
-        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo"><TitledBorder title="Order Information"><Font PropertyName="font" name="Segoe UI" size="14" style="1"/></TitledBorder></Border></Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+            <TitledBorder title="Order Information">
+              <Font PropertyName="font" name="Segoe UI" size="14" style="1"/>
+            </TitledBorder>
+          </Border>
+        </Property>
       </Properties>
-      <Layout><DimensionLayout dim="0">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                <Component id="lblCustomer" min="-2" pref="-1" max="-2" attributes="0"/>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                <Component id="cmbCustomer" min="0" pref="320" max="32767" attributes="0"/>
-                <EmptySpace min="28" pref="28" max="28" attributes="0"/>
-                <Component id="lblShopPolicy" min="-2" pref="-1" max="-2" attributes="0"/>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                <Component id="cmbShopPolicy" min="0" pref="320" max="32767" attributes="0"/>
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout><DimensionLayout dim="1">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblCustomer" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="cmbCustomer" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblShopPolicy" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="cmbShopPolicy" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout></Layout>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                  <Component id="lblCustomer" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                  <Component id="cmbCustomer" min="0" pref="320" max="32767" attributes="0"/>
+                  <EmptySpace min="28" pref="28" max="28" attributes="0"/>
+                  <Component id="lblShopPolicy" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                  <Component id="cmbShopPolicy" min="0" pref="320" max="32767" attributes="0"/>
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblCustomer" min="-2" max="-2" attributes="0"/>
+                      <Component id="cmbCustomer" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblShopPolicy" min="-2" max="-2" attributes="0"/>
+                      <Component id="cmbShopPolicy" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblCustomer">
           <Properties>
@@ -108,7 +124,11 @@
         </Component>
         <Component class="javax.swing.JComboBox" name="cmbCustomer">
           <Properties>
-            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor"><StringArray count="1"><StringItem index="0" value="Select Customer"/></StringArray></Property>
+            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+              <StringArray count="1">
+                <StringItem index="0" value="Select Customer"/>
+              </StringArray>
+            </Property>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblShopPolicy">
@@ -118,91 +138,105 @@
         </Component>
         <Component class="javax.swing.JComboBox" name="cmbShopPolicy">
           <Properties>
-            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor"><StringArray count="1"><StringItem index="0" value="Select Policy"/></StringArray></Property>
+            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+              <StringArray count="1">
+                <StringItem index="0" value="Select Policy"/>
+              </StringArray>
+            </Property>
           </Properties>
         </Component>
       </SubComponents>
     </Container>
     <Container class="javax.swing.JPanel" name="pnlServiceEditor">
       <Properties>
-        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo"><TitledBorder title="Service &amp; Optional Add-ons"><Font PropertyName="font" name="Segoe UI" size="14" style="1"/></TitledBorder></Border></Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+            <TitledBorder title="Service &amp; Optional Add-ons">
+              <Font PropertyName="font" name="Segoe UI" size="14" style="1"/>
+            </TitledBorder>
+          </Border>
+        </Property>
       </Properties>
-      <Layout><DimensionLayout dim="0">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                <Group type="103" groupAlignment="0" attributes="0">
-                    <Group type="102" attributes="0">
-                        <Component id="lblService" min="-2" pref="105" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="cmbService" min="0" pref="420" max="32767" attributes="0"/>
-                        <EmptySpace min="24" pref="24" max="24" attributes="0"/>
-                        <Component id="lblWeight" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="txtWeight" min="-2" pref="120" max="-2" attributes="0"/>
-                    </Group>
-                    <Group type="102" attributes="0">
-                        <Component id="lblAddOn" min="-2" pref="105" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="cmbAddOn" min="0" pref="250" max="32767" attributes="0"/>
-                        <EmptySpace min="16" pref="16" max="16" attributes="0"/>
-                        <Component id="lblQuantity" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                        <Component id="spnQuantity" min="-2" pref="65" max="-2" attributes="0"/>
-                        <EmptySpace min="16" pref="16" max="16" attributes="0"/>
-                        <Component id="lblUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                        <Component id="txtUnitPrice" min="-2" pref="80" max="-2" attributes="0"/>
-                        <EmptySpace min="16" pref="16" max="16" attributes="0"/>
-                        <Component id="btnAddAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                        <Component id="btnRemoveAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-                    </Group>
-                    <Component id="scrSelectedAddOns" min="0" pref="980" max="32767" attributes="0"/>
-                    <Group type="102" attributes="0">
-                        <Component id="lblItemHint" min="0" pref="560" max="32767" attributes="0"/>
-                        <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                        <Component id="btnClearItem" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="btnAddToOrder" min="-2" pref="140" max="-2" attributes="0"/>
-                    </Group>
-                </Group>
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout><DimensionLayout dim="1">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblService" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="cmbService" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblWeight" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtWeight" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="cmbAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblQuantity" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="spnQuantity" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtUnitPrice" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnAddAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnRemoveAddOn" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Component id="scrSelectedAddOns" min="-2" pref="64" max="-2" attributes="0"/>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblItemHint" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnClearItem" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnAddToOrder" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout></Layout>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Group type="102" attributes="0">
+                          <Component id="lblService" min="-2" pref="105" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="cmbService" min="0" pref="420" max="32767" attributes="0"/>
+                          <EmptySpace min="24" pref="24" max="24" attributes="0"/>
+                          <Component id="lblWeight" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="txtWeight" min="-2" pref="120" max="-2" attributes="0"/>
+                      </Group>
+                      <Group type="102" attributes="0">
+                          <Component id="lblAddOn" min="-2" pref="105" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="cmbAddOn" min="0" pref="250" max="32767" attributes="0"/>
+                          <EmptySpace min="16" pref="16" max="16" attributes="0"/>
+                          <Component id="lblQuantity" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                          <Component id="spnQuantity" min="-2" pref="65" max="-2" attributes="0"/>
+                          <EmptySpace min="16" pref="16" max="16" attributes="0"/>
+                          <Component id="lblUnitPrice" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                          <Component id="txtUnitPrice" min="-2" pref="80" max="-2" attributes="0"/>
+                          <EmptySpace min="16" pref="16" max="16" attributes="0"/>
+                          <Component id="btnAddAddOn" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                          <Component id="btnRemoveAddOn" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <Component id="scrSelectedAddOns" min="0" pref="980" max="32767" attributes="0"/>
+                      <Group type="102" attributes="0">
+                          <Component id="lblItemHint" min="0" pref="560" max="32767" attributes="0"/>
+                          <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                          <Component id="btnClearItem" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="btnAddToOrder" min="-2" pref="140" max="-2" attributes="0"/>
+                      </Group>
+                  </Group>
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblService" min="-2" max="-2" attributes="0"/>
+                      <Component id="cmbService" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblWeight" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtWeight" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblAddOn" min="-2" max="-2" attributes="0"/>
+                      <Component id="cmbAddOn" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblQuantity" min="-2" max="-2" attributes="0"/>
+                      <Component id="spnQuantity" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblUnitPrice" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtUnitPrice" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnAddAddOn" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnRemoveAddOn" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Component id="scrSelectedAddOns" min="-2" pref="64" max="-2" attributes="0"/>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblItemHint" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnClearItem" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnAddToOrder" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblService">
           <Properties>
@@ -211,7 +245,11 @@
         </Component>
         <Component class="javax.swing.JComboBox" name="cmbService">
           <Properties>
-            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor"><StringArray count="1"><StringItem index="0" value="Select Service"/></StringArray></Property>
+            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+              <StringArray count="1">
+                <StringItem index="0" value="Select Service"/>
+              </StringArray>
+            </Property>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblWeight">
@@ -231,7 +269,11 @@
         </Component>
         <Component class="javax.swing.JComboBox" name="cmbAddOn">
           <Properties>
-            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor"><StringArray count="1"><StringItem index="0" value="Select Add-on"/></StringArray></Property>
+            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+              <StringArray count="1">
+                <StringItem index="0" value="Select Add-on"/>
+              </StringArray>
+            </Property>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblQuantity">
@@ -241,7 +283,9 @@
         </Component>
         <Component class="javax.swing.JSpinner" name="spnQuantity">
           <Properties>
-            <Property name="model" type="javax.swing.SpinnerModel" editor="org.netbeans.modules.form.editors2.SpinnerModelEditor"><SpinnerModel initial="1" minimum="1" numberType="java.lang.Integer" stepSize="1" type="number"/></Property>
+            <Property name="model" type="javax.swing.SpinnerModel" editor="org.netbeans.modules.form.editors2.SpinnerModelEditor">
+              <SpinnerModel initial="1" minimum="1" numberType="java.lang.Integer" stepSize="1" type="number"/>
+            </Property>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblUnitPrice">
@@ -260,21 +304,35 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Add Add-on"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAddAddOnActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAddAddOnActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnRemoveAddOn">
           <Properties>
             <Property name="text" type="java.lang.String" value="Remove Add-on"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoveAddOnActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoveAddOnActionPerformed"/>
+          </Events>
         </Component>
         <Container class="javax.swing.JScrollPane" name="scrSelectedAddOns">
-          <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+          <AuxValues>
+            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+          </AuxValues>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
             <Component class="javax.swing.JTable" name="tblSelectedAddOns">
               <Properties>
-                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor"><Table columnCount="4" rowCount="0"><Column editable="false" title="Add-on" type="java.lang.Object"/><Column editable="false" title="Quantity" type="java.lang.Object"/><Column editable="false" title="Unit Price" type="java.lang.Object"/><Column editable="false" title="Amount" type="java.lang.Object"/></Table></Property>
+                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                  <Table columnCount="4" rowCount="0">
+                    <Column editable="false" title="Add-on" type="java.lang.Object"/>
+                    <Column editable="false" title="Quantity" type="java.lang.Object"/>
+                    <Column editable="false" title="Unit Price" type="java.lang.Object"/>
+                    <Column editable="false" title="Amount" type="java.lang.Object"/>
+                  </Table>
+                </Property>
               </Properties>
             </Component>
           </SubComponents>
@@ -288,61 +346,86 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Clear Item"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnClearItemActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnClearItemActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnAddToOrder">
           <Properties>
             <Property name="text" type="java.lang.String" value="Add to Order"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAddToOrderActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAddToOrderActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>
     <Container class="javax.swing.JPanel" name="pnlOrderItems">
       <Properties>
-        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo"><TitledBorder title="Order Items"><Font PropertyName="font" name="Segoe UI" size="14" style="1"/></TitledBorder></Border></Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+            <TitledBorder title="Order Items">
+              <Font PropertyName="font" name="Segoe UI" size="14" style="1"/>
+            </TitledBorder>
+          </Border>
+        </Property>
       </Properties>
-      <Layout><DimensionLayout dim="0">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                <Group type="103" groupAlignment="0" attributes="0">
-                    <Component id="scrOrderItems" min="0" pref="690" max="32767" attributes="0"/>
-                    <Group type="102" attributes="0">
-                        <Component id="btnEditItem" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="btnRemoveItem" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="btnClearOrderItems" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-                    </Group>
-                </Group>
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout><DimensionLayout dim="1">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="4" pref="4" max="4" attributes="0"/>
-                <Component id="scrOrderItems" min="0" pref="64" max="32767" attributes="0"/>
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="btnEditItem" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnRemoveItem" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnClearOrderItems" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout></Layout>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="scrOrderItems" min="0" pref="690" max="32767" attributes="0"/>
+                      <Group type="102" attributes="0">
+                          <Component id="btnEditItem" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="btnRemoveItem" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="btnClearOrderItems" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      </Group>
+                  </Group>
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="4" pref="4" max="4" attributes="0"/>
+                  <Component id="scrOrderItems" min="0" pref="0" max="32767" attributes="0"/>
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="btnEditItem" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnRemoveItem" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnClearOrderItems" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
       <SubComponents>
         <Container class="javax.swing.JScrollPane" name="scrOrderItems">
-          <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+          <AuxValues>
+            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+          </AuxValues>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
             <Component class="javax.swing.JTable" name="tblOrderItems">
               <Properties>
-                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor"><Table columnCount="5" rowCount="0"><Column editable="false" title="#" type="java.lang.Object"/><Column editable="false" title="Service" type="java.lang.Object"/><Column editable="false" title="Weight (kg)" type="java.lang.Object"/><Column editable="false" title="Add-ons" type="java.lang.Object"/><Column editable="false" title="Line Total" type="java.lang.Object"/></Table></Property>
+                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                  <Table columnCount="5" rowCount="0">
+                    <Column editable="false" title="#" type="java.lang.Object"/>
+                    <Column editable="false" title="Service" type="java.lang.Object"/>
+                    <Column editable="false" title="Weight (kg)" type="java.lang.Object"/>
+                    <Column editable="false" title="Add-ons" type="java.lang.Object"/>
+                    <Column editable="false" title="Line Total" type="java.lang.Object"/>
+                  </Table>
+                </Property>
               </Properties>
             </Component>
           </SubComponents>
@@ -351,73 +434,89 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Edit Item"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnEditItemActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnEditItemActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnRemoveItem">
           <Properties>
             <Property name="text" type="java.lang.String" value="Remove Item"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoveItemActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRemoveItemActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnClearOrderItems">
           <Properties>
             <Property name="text" type="java.lang.String" value="Clear Items"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnClearOrderItemsActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnClearOrderItemsActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>
     <Container class="javax.swing.JPanel" name="pnlBillingSummary">
       <Properties>
-        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo"><TitledBorder title="Billing Summary"><Font PropertyName="font" name="Segoe UI" size="14" style="1"/></TitledBorder></Border></Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+            <TitledBorder title="Billing Summary">
+              <Font PropertyName="font" name="Segoe UI" size="14" style="1"/>
+            </TitledBorder>
+          </Border>
+        </Property>
       </Properties>
-      <Layout><DimensionLayout dim="0">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                <Group type="103" groupAlignment="0" attributes="0">
-                    <Component id="lblServiceSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblAddOnSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblStorageFee" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="lblTotalAmount" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                <Group type="103" groupAlignment="0" attributes="0">
-                    <Component id="txtServiceSubtotal" min="0" pref="92" max="32767" attributes="0"/>
-                    <Component id="txtAddOnSubtotal" min="0" pref="92" max="32767" attributes="0"/>
-                    <Component id="txtStorageFee" min="0" pref="92" max="32767" attributes="0"/>
-                    <Component id="txtTotalAmount" min="0" pref="92" max="32767" attributes="0"/>
-                </Group>
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout><DimensionLayout dim="1">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="4" pref="4" max="4" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblServiceSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtServiceSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblAddOnSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtAddOnSubtotal" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblStorageFee" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtStorageFee" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblTotalAmount" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtTotalAmount" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout></Layout>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="lblServiceSubtotal" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblAddOnSubtotal" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblStorageFee" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblTotalAmount" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="txtServiceSubtotal" min="0" pref="137" max="32767" attributes="0"/>
+                      <Component id="txtAddOnSubtotal" min="0" pref="92" max="32767" attributes="0"/>
+                      <Component id="txtStorageFee" min="0" pref="92" max="32767" attributes="0"/>
+                      <Component id="txtTotalAmount" min="0" pref="92" max="32767" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="4" pref="4" max="4" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblServiceSubtotal" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtServiceSubtotal" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblAddOnSubtotal" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtAddOnSubtotal" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblStorageFee" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtStorageFee" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblTotalAmount" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtTotalAmount" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblServiceSubtotal">
           <Properties>
@@ -457,13 +556,17 @@
         </Component>
         <Component class="javax.swing.JLabel" name="lblTotalAmount">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="Segoe UI" size="14" style="1"/></Property>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="14" style="1"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Total Amount:"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JTextField" name="txtTotalAmount">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="Segoe UI" size="16" style="1"/></Property>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="16" style="1"/>
+            </Property>
             <Property name="editable" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="4"/>
             <Property name="text" type="java.lang.String" value="0.00"/>
@@ -473,40 +576,50 @@
     </Container>
     <Container class="javax.swing.JPanel" name="pnlOrderRecords">
       <Properties>
-        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo"><TitledBorder title="Order Records"><Font PropertyName="font" name="Segoe UI" size="14" style="1"/></TitledBorder></Border></Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+            <TitledBorder title="Order Records">
+              <Font PropertyName="font" name="Segoe UI" size="14" style="1"/>
+            </TitledBorder>
+          </Border>
+        </Property>
       </Properties>
-      <Layout><DimensionLayout dim="0">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-                <Group type="103" groupAlignment="0" attributes="0">
-                    <Group type="102" attributes="0">
-                        <Component id="lblSearchOrders" min="-2" pref="-1" max="-2" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="txtSearchOrders" min="0" pref="650" max="32767" attributes="0"/>
-                        <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                        <Component id="btnSearchOrders" min="-2" pref="-1" max="-2" attributes="0"/>
-                    </Group>
-                    <Component id="scrOrders" min="0" pref="980" max="32767" attributes="0"/>
-                </Group>
-                <EmptySpace min="12" pref="12" max="12" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout><DimensionLayout dim="1">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="4" pref="4" max="4" attributes="0"/>
-                <Group type="103" groupAlignment="3" attributes="0">
-                    <Component id="lblSearchOrders" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="txtSearchOrders" min="-2" pref="-1" max="-2" attributes="0"/>
-                    <Component id="btnSearchOrders" min="-2" pref="-1" max="-2" attributes="0"/>
-                </Group>
-                <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                <Component id="scrOrders" min="0" pref="74" max="32767" attributes="0"/>
-                <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout></Layout>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Group type="102" attributes="0">
+                          <Component id="lblSearchOrders" min="-2" max="-2" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="txtSearchOrders" min="0" pref="650" max="32767" attributes="0"/>
+                          <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+                          <Component id="btnSearchOrders" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <Component id="scrOrders" min="0" pref="980" max="32767" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="12" pref="12" max="12" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="4" pref="4" max="4" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblSearchOrders" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtSearchOrders" min="-2" max="-2" attributes="0"/>
+                      <Component id="btnSearchOrders" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                  <Component id="scrOrders" min="0" pref="74" max="32767" attributes="0"/>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblSearchOrders">
           <Properties>
@@ -522,15 +635,29 @@
           <Properties>
             <Property name="text" type="java.lang.String" value="Search"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSearchOrdersActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSearchOrdersActionPerformed"/>
+          </Events>
         </Component>
         <Container class="javax.swing.JScrollPane" name="scrOrders">
-          <AuxValues><AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/></AuxValues>
+          <AuxValues>
+            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+          </AuxValues>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
             <Component class="javax.swing.JTable" name="tblOrders">
               <Properties>
-                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor"><Table columnCount="6" rowCount="0"><Column editable="false" title="Order ID" type="java.lang.Object"/><Column editable="false" title="Customer" type="java.lang.Object"/><Column editable="false" title="Policy" type="java.lang.Object"/><Column editable="false" title="Total" type="java.lang.Object"/><Column editable="false" title="Order Date" type="java.lang.Object"/><Column editable="false" title="Status" type="java.lang.Object"/></Table></Property>
+                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                  <Table columnCount="6" rowCount="0">
+                    <Column editable="false" title="Order ID" type="java.lang.Object"/>
+                    <Column editable="false" title="Customer" type="java.lang.Object"/>
+                    <Column editable="false" title="Policy" type="java.lang.Object"/>
+                    <Column editable="false" title="Total" type="java.lang.Object"/>
+                    <Column editable="false" title="Order Date" type="java.lang.Object"/>
+                    <Column editable="false" title="Status" type="java.lang.Object"/>
+                  </Table>
+                </Property>
               </Properties>
             </Component>
           </SubComponents>
@@ -538,53 +665,65 @@
       </SubComponents>
     </Container>
     <Container class="javax.swing.JPanel" name="pnlOrderActions">
-      <Layout><DimensionLayout dim="0">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="102" attributes="0">
-                <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-                <Component id="btnSaveOrder" min="-2" pref="140" max="-2" attributes="0"/>
-                <EmptySpace min="10" pref="10" max="10" attributes="0"/>
-                <Component id="btnEditOrder" min="-2" pref="140" max="-2" attributes="0"/>
-                <EmptySpace min="10" pref="10" max="10" attributes="0"/>
-                <Component id="btnCancelOrder" min="-2" pref="140" max="-2" attributes="0"/>
-                <EmptySpace min="10" pref="10" max="10" attributes="0"/>
-                <Component id="btnRefreshOrders" min="-2" pref="120" max="-2" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout><DimensionLayout dim="1">
-        <Group type="103" groupAlignment="0" attributes="0">
-            <Group type="103" groupAlignment="3" attributes="0">
-                <Component id="btnSaveOrder" min="-2" pref="-1" max="-2" attributes="0"/>
-                <Component id="btnEditOrder" min="-2" pref="-1" max="-2" attributes="0"/>
-                <Component id="btnCancelOrder" min="-2" pref="-1" max="-2" attributes="0"/>
-                <Component id="btnRefreshOrders" min="-2" pref="-1" max="-2" attributes="0"/>
-            </Group>
-        </Group>
-      </DimensionLayout></Layout>
+
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" attributes="0">
+                  <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                  <Component id="btnSaveOrder" min="-2" pref="140" max="-2" attributes="0"/>
+                  <EmptySpace min="10" pref="10" max="10" attributes="0"/>
+                  <Component id="btnEditOrder" min="-2" pref="140" max="-2" attributes="0"/>
+                  <EmptySpace min="10" pref="10" max="10" attributes="0"/>
+                  <Component id="btnCancelOrder" min="-2" pref="140" max="-2" attributes="0"/>
+                  <EmptySpace min="10" pref="10" max="10" attributes="0"/>
+                  <Component id="btnRefreshOrders" min="-2" pref="120" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="btnSaveOrder" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnEditOrder" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnCancelOrder" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnRefreshOrders" min="-2" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
       <SubComponents>
         <Component class="javax.swing.JButton" name="btnSaveOrder">
           <Properties>
             <Property name="text" type="java.lang.String" value="Save Order"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSaveOrderActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSaveOrderActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnEditOrder">
           <Properties>
             <Property name="text" type="java.lang.String" value="Edit Order"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnEditOrderActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnEditOrderActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnCancelOrder">
           <Properties>
             <Property name="text" type="java.lang.String" value="Cancel Order"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCancelOrderActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCancelOrderActionPerformed"/>
+          </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnRefreshOrders">
           <Properties>
             <Property name="text" type="java.lang.String" value="Refresh"/>
           </Properties>
-          <Events><EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRefreshOrdersActionPerformed"/></Events>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRefreshOrdersActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>

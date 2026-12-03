@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
-<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+<Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <Properties>
     <Property name="defaultCloseOperation" type="int" value="2"/>
     <Property name="title" type="java.lang.String" value="Customers | Group 4"/>
@@ -21,68 +21,7 @@
   </AuxValues>
 
   <Layout>
-    <DimensionLayout dim="0">
-      <Group type="103" groupAlignment="0" attributes="0">
-          <Group type="102" attributes="0">
-              <Group type="103" groupAlignment="0" attributes="0">
-                  <Group type="102" attributes="0">
-                      <EmptySpace min="-2" pref="155" max="-2" attributes="0"/>
-                      <Component id="jLabel1" min="-2" pref="291" max="-2" attributes="0"/>
-                  </Group>
-                  <Group type="102" alignment="0" attributes="0">
-                      <EmptySpace max="-2" attributes="0"/>
-                      <Group type="103" groupAlignment="1" attributes="0">
-                          <Group type="102" alignment="0" attributes="0">
-                              <Component id="btnAdd" min="-2" max="-2" attributes="0"/>
-                              <EmptySpace type="separate" max="-2" attributes="0"/>
-                              <Component id="btnUpdate" min="-2" max="-2" attributes="0"/>
-                              <EmptySpace type="separate" max="-2" attributes="0"/>
-                              <Component id="btnDelete" min="-2" max="-2" attributes="0"/>
-                              <EmptySpace type="separate" max="-2" attributes="0"/>
-                              <Component id="btnClear" min="-2" max="-2" attributes="0"/>
-                          </Group>
-                          <Component id="jLabel7" alignment="0" min="-2" pref="147" max="-2" attributes="0"/>
-                      </Group>
-                  </Group>
-              </Group>
-              <EmptySpace max="32767" attributes="0"/>
-          </Group>
-          <Group type="102" alignment="0" attributes="0">
-              <EmptySpace max="-2" attributes="0"/>
-              <Group type="103" groupAlignment="0" attributes="0">
-                  <Group type="102" attributes="0">
-                      <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="jLabel3" alignment="0" min="-2" pref="85" max="-2" attributes="0"/>
-                          <Component id="jLabel2" alignment="0" min="-2" pref="164" max="-2" attributes="0"/>
-                          <Component id="jLabel6" alignment="0" min="-2" pref="115" max="-2" attributes="0"/>
-                          <Component id="txtCustomerId" alignment="0" pref="300" max="32767" attributes="0"/>
-                          <Component id="txtContactNumber" max="32767" attributes="0"/>
-                      </Group>
-                      <EmptySpace type="separate" pref="63" max="32767" attributes="0"/>
-                      <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="jLabel4" min="-2" pref="111" max="-2" attributes="0"/>
-                          <Component id="jLabel5" min="-2" pref="111" max="-2" attributes="0"/>
-                          <Group type="102" attributes="0">
-                              <EmptySpace min="6" pref="6" max="-2" attributes="0"/>
-                              <Group type="103" groupAlignment="0" attributes="0">
-                                  <Component id="txtCustomerName" alignment="0" max="32767" attributes="0"/>
-                                  <Component id="txtAddress" pref="270" max="32767" attributes="0"/>
-                              </Group>
-                          </Group>
-                      </Group>
-                      <EmptySpace min="-2" pref="28" max="-2" attributes="0"/>
-                  </Group>
-                  <Group type="102" alignment="1" attributes="0">
-                      <Group type="103" groupAlignment="1" attributes="0">
-                          <Component id="txtSearch" alignment="0" max="32767" attributes="0"/>
-                          <Component id="jScrollPane1" max="32767" attributes="0"/>
-                      </Group>
-                      <EmptySpace max="-2" attributes="0"/>
-                  </Group>
-              </Group>
-          </Group>
-      </Group>
-    </DimensionLayout>
+    <DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><EmptySpace min="24" pref="24" max="24" attributes="0"/><Group type="103" groupAlignment="0" attributes="0"><Component id="jLabel1" min="0" pref="-1" max="32767" attributes="0"/><Group type="102" attributes="0"><EmptySpace min="0" pref="0" max="32767" attributes="0"/><Group type="103" groupAlignment="0" attributes="0"><Component id="jLabel2" min="-2" pref="300" max="-2" attributes="0"/><Component id="jLabel3" min="-2" pref="300" max="-2" attributes="0"/><Component id="txtCustomerId" min="-2" pref="300" max="-2" attributes="0"/><Component id="jLabel6" min="-2" pref="300" max="-2" attributes="0"/><Component id="txtContactNumber" min="-2" pref="300" max="-2" attributes="0"/></Group><EmptySpace min="24" pref="24" max="24" attributes="0"/><Group type="103" groupAlignment="0" attributes="0"><Component id="jLabel4" min="-2" pref="300" max="-2" attributes="0"/><Component id="txtCustomerName" min="-2" pref="300" max="-2" attributes="0"/><Component id="jLabel5" min="-2" pref="300" max="-2" attributes="0"/><Component id="txtAddress" min="-2" pref="300" max="-2" attributes="0"/></Group><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group><Group type="102" attributes="0"><EmptySpace min="0" pref="0" max="32767" attributes="0"/><Component id="btnAdd" min="-2" pref="90" max="-2" attributes="0"/><EmptySpace min="18" pref="18" max="18" attributes="0"/><Component id="btnUpdate" min="-2" pref="90" max="-2" attributes="0"/><EmptySpace min="18" pref="18" max="18" attributes="0"/><Component id="btnDelete" min="-2" pref="90" max="-2" attributes="0"/><EmptySpace min="18" pref="18" max="18" attributes="0"/><Component id="btnClear" min="-2" pref="90" max="-2" attributes="0"/><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group><Component id="jLabel7" min="0" pref="-1" max="32767" attributes="0"/><Group type="102" attributes="0"><Component id="txtSearch" min="0" pref="-1" max="32767" attributes="0"/><EmptySpace min="12" pref="12" max="12" attributes="0"/><Component id="btnSearch" min="-2" pref="90" max="-2" attributes="0"/></Group><Component id="jScrollPane1" min="0" pref="-1" max="32767" attributes="0"/></Group><EmptySpace min="24" pref="24" max="24" attributes="0"/></Group></Group></DimensionLayout>
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
@@ -120,9 +59,12 @@
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Component id="jLabel7" min="-2" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
-              <Component id="txtSearch" min="-2" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="1" attributes="0">
+                  <Component id="txtSearch" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnSearch" min="-2" max="-2" attributes="0"/>
+              </Group>
               <EmptySpace max="-2" attributes="0"/>
-              <Component id="jScrollPane1" max="32767" attributes="0"/>
+              <Component id="jScrollPane1" pref="426" max="32767" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
           </Group>
       </Group>
@@ -273,10 +215,10 @@
           <Properties>
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
               <Table columnCount="4" rowCount="0">
-                <Column editable="true" title="Customer ID" type="java.lang.Object"/>
-                <Column editable="true" title="Customer Name" type="java.lang.Object"/>
-                <Column editable="true" title="Contact Number" type="java.lang.Object"/>
-                <Column editable="true" title="Address" type="java.lang.Object"/>
+                <Column editable="false" title="Customer ID" type="java.lang.Object"/>
+                <Column editable="false" title="Customer Name" type="java.lang.Object"/>
+                <Column editable="false" title="Contact Number" type="java.lang.Object"/>
+                <Column editable="false" title="Address" type="java.lang.Object"/>
               </Table>
             </Property>
             <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">
@@ -304,7 +246,7 @@
               </TableColumnModel>
             </Property>
             <Property name="tableHeader" type="javax.swing.table.JTableHeader" editor="org.netbeans.modules.form.editors2.JTableHeaderEditor">
-              <TableHeader reorderingAllowed="true" resizingAllowed="true"/>
+              <TableHeader reorderingAllowed="false" resizingAllowed="false"/>
             </Property>
           </Properties>
           <Events>
@@ -313,5 +255,16 @@
         </Component>
       </SubComponents>
     </Container>
+    <Component class="javax.swing.JButton" name="btnSearch">
+      <Properties>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Segoe UI Semibold" size="12" style="1"/>
+        </Property>
+        <Property name="text" type="java.lang.String" value="Search"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSearchActionPerformed"/>
+      </Events>
+    </Component>
   </SubComponents>
 </Form>
