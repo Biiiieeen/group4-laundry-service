@@ -17,7 +17,7 @@ public class CustomerForm extends javax.swing.JFrame {
     setLocationRelativeTo(null);
     loadCustomers();
 }
-   
+
 private void loadCustomers() {
 
     DefaultTableModel model =
@@ -393,8 +393,8 @@ layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             JOptionPane.WARNING_MESSAGE
         );
     }
-    
-    
+
+
 if (confirm != JOptionPane.YES_OPTION) {
     return;
 }
@@ -411,7 +411,7 @@ try {
 
     clearFields();
     loadCustomers();
-    
+
 
 } catch (NumberFormatException e) {
     JOptionPane.showMessageDialog(
@@ -446,7 +446,7 @@ tblCustomers.clearSelection();
     }//GEN-LAST:event_txtSearchActionPerformed
 
     private void tblCustomersMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCustomersMouseClicked
-        
+
     int selectedRow = tblCustomers.getSelectedRow();
 
     if (selectedRow != -1) {
