@@ -112,7 +112,7 @@ public class AddOnForm extends javax.swing.JFrame {
         jLabel3.setText("Unit Label:");
 
         cmbUnitLabel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cmbUnitLabel.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Unit", "per sachet", "per load", "per 10mins", "per piece" }));
+        cmbUnitLabel.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Unit", "per sachet", "per load", "per piece" }));
         cmbUnitLabel.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)));
         cmbUnitLabel.setMinimumSize(new java.awt.Dimension(92, 20));
 
