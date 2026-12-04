@@ -77,6 +77,12 @@ Git shares source and SQL files, not a running database. Every member has a sepa
 4. Confirm seven tables: `customers`, `services`, `add_ons`, `shop_policies`, `orders`, `order_details`, `order_detail_add_ons`.
 5. The script contains table structure only. It has no customer records, CREATE DATABASE command, or DROP TABLE commands. It is not a migration and will fail if the tables already exist.
 
+For an existing database created before policy names were added, use
+[migration 001](../database/migrations/README.md) to add `shop_policies.policy_name`.
+Do not reimport the baseline. A fresh import of the updated baseline already
+includes this column and must skip migration 001. No initial policy records
+are provided while the team's storage settings remain undecided.
+
 From the project root, create your own local configuration once:
 
 ```powershell

@@ -80,20 +80,24 @@ public final class StorageFeeService {
                     "Order status is required.");
         }
 
-        switch (status) {
+        switch (status.toUpperCase(java.util.Locale.ROOT)) {
 
-            case "Pending":
-            case "Processing":
+            case "PENDING":
+            case "WASHING":
+            case "DRYING":
+            case "FOLDING":
+            case "CANCELLED":
+            case "PROCESSING":
                 return new BigDecimal("0.00");
 
-            case "Ready":
+            case "READY":
                 return calculateStorageFee(
                         readyAt,
                         currentTime,
                         freeStorageDays,
                         dailyStorageFee);
 
-            case "Claimed":
+            case "CLAIMED":
                 return calculateStorageFee(
                         readyAt,
                         claimedAt,

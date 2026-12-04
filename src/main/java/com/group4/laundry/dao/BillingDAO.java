@@ -100,4 +100,21 @@ public final class BillingDAO {
             }
         }
     }
+
+    public java.math.BigDecimal getSavedOrderTotal(int orderId) throws SQLException {
+        String sql = "SELECT o.*, NOW() AS current_time_shop, "
+            + "COALESCE((SELECT SUM(ROUND(d.weight_kg*d.unit_price,2)) FROM order_details d WHERE d.order_id=o.order_id),0) AS service_total, "
+            + "COALESCE((SELECT SUM(a.quantity*a.unit_price) FROM order_detail_add_ons a JOIN order_details d ON d.detail_id=a.detail_id WHERE d.order_id=o.order_id),0) AS extra_total FROM orders o WHERE o.order_id=?";
+        try(Connection conn=DatabaseConnection.open(); PreparedStatement ps=conn.prepareStatement(sql)) {
+            ps.setInt(1,orderId);
+            try(ResultSet rs=ps.executeQuery()) {
+                if(!rs.next()) throw new SQLException("Order not found");
+                var ready=rs.getTimestamp("ready_at"); var claimed=rs.getTimestamp("claimed_at");
+                var fee=com.group4.laundry.service.StorageFeeService.calculateOrderStorageFee(rs.getString("status"),
+                    ready==null?null:ready.toLocalDateTime(), claimed==null?null:claimed.toLocalDateTime(),
+                    rs.getTimestamp("current_time_shop").toLocalDateTime(), rs.getInt("free_days_of_ready"), rs.getBigDecimal("fee_per_day_if_ready"));
+                return com.group4.laundry.service.BillingService.calculateTotal(rs.getBigDecimal("service_total"),rs.getBigDecimal("extra_total"),fee);
+            }
+        }
+    }
 }

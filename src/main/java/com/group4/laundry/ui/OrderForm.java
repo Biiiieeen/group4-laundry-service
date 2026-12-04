@@ -4,7 +4,8 @@ import com.group4.laundry.dao.BillingDAO;
 import com.group4.laundry.model.AddOnSelection;
 import com.group4.laundry.service.BillingService;
 import java.math.BigDecimal;
-import java.sql.SQLException;
+import java.sql.*;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -19,10 +20,19 @@ import com.group4.laundry.config.DatabaseConnection;
 public class OrderForm extends javax.swing.JFrame {
     public OrderForm() {
         initComponents();
+        tblSelectedAddOns.getTableHeader().setResizingAllowed(false);
+        tblOrderItems.getTableHeader().setResizingAllowed(false);
+        tblOrders.getTableHeader().setResizingAllowed(false);
+        tblSelectedAddOns.getTableHeader().setReorderingAllowed(false);
+        tblOrderItems.getTableHeader().setReorderingAllowed(false);
+        tblOrders.getTableHeader().setReorderingAllowed(false);
+        customerSearch = new SearchableCustomerCombo(cmbCustomer);
         setLocationRelativeTo(null);
         initializeBilling();
+        loadCustomers(); loadShopPolicies(); loadOrders();
     }
 
+    private SearchableCustomerCombo customerSearch;
     private List<AddOnSelection> activeAddOns = new ArrayList<>();
     private final List<AddOnSelection> pendingAddOns = new ArrayList<>();
     private record ServiceChoice(int id, String name, BigDecimal price, BigDecimal capacity) {}
@@ -157,6 +167,8 @@ public class OrderForm extends javax.swing.JFrame {
         txtAddOnSubtotal.setText(extras.toPlainString());
         txtStorageFee.setText(storage.toPlainString());
         txtTotalAmount.setText(BillingService.calculateTotal(service, extras, storage).toPlainString());
+        txtCashReceived.setText("0.00");
+        txtChange.setText("0.00");
     }
 
     private int selectedOrderItem() {
@@ -228,41 +240,392 @@ public class OrderForm extends javax.swing.JFrame {
     }
 }
 
+
+private void loadCustomers() {
+    List<String> choices = new ArrayList<>();
+
+    String sql = "SELECT customer_id, customer_name "
+               + "FROM customers ORDER BY customer_name";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql);
+         ResultSet rs = stmt.executeQuery()) {
+
+        while (rs.next()) {
+            int id = rs.getInt("customer_id");
+            String name = rs.getString("customer_name");
+
+            choices.add(id + " - " + name);
+        }
+
+        customerSearch.setCustomers(choices);
+
+    } catch (SQLException e) {
+        customerSearch.setCustomers(List.of());
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load customers: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+private void loadShopPolicies() {
+    cmbShopPolicy.removeAllItems();
+    cmbShopPolicy.addItem("Select Policy");
+
+    String sql = "SELECT policy_id, policy_name "
+               + "FROM shop_policies "
+               + "WHERE policy_name IS NOT NULL "
+               + "AND TRIM(policy_name) <> '' "
+               + "ORDER BY policy_name";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql);
+         ResultSet rs = stmt.executeQuery()) {
+
+        while (rs.next()) {
+            int id = rs.getInt("policy_id");
+            String name = rs.getString("policy_name");
+
+            cmbShopPolicy.addItem(id + " - " + name);
+        }
+
+        cmbShopPolicy.setSelectedIndex(0);
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load shop policies: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+private void loadOrders() {
+    loadOrders("");
+}
+
+private void loadOrders(String keyword) {
+
+    DefaultTableModel model =
+            (DefaultTableModel) tblOrders.getModel();
+
+    model.setRowCount(0);
+
+    String sql =
+        "SELECT o.order_id, c.customer_name, "
+      + "p.policy_name, o.order_date, o.status, "
+      + "COALESCE((SELECT SUM(d.weight_kg * d.unit_price) "
+      + "FROM order_details d "
+      + "WHERE d.order_id = o.order_id), 0) "
+      + "+ COALESCE((SELECT SUM(a.quantity * a.unit_price) "
+      + "FROM order_details d "
+      + "JOIN order_detail_add_ons a "
+      + "ON a.detail_id = d.detail_id "
+      + "WHERE d.order_id = o.order_id), 0) "
+      + "AS total_amount "
+      + "FROM orders o "
+      + "JOIN customers c ON o.customer_id = c.customer_id "
+      + "JOIN shop_policies p ON o.policy_id = p.policy_id "
+      + "WHERE CAST(o.order_id AS CHAR) LIKE ? "
+      + "OR c.customer_name LIKE ? "
+      + "OR p.policy_name LIKE ? "
+      + "OR COALESCE(o.status, '') LIKE ? "
+      + "ORDER BY o.order_id DESC";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        String search = "%" + keyword.trim() + "%";
+
+        for (int i = 1; i <= 4; i++) {
+            stmt.setString(i, search);
+        }
+
+        try (ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+
+                BigDecimal total =
+                    rs.getBigDecimal("total_amount");
+
+                java.sql.Timestamp date =
+                    rs.getTimestamp("order_date");
+
+                model.addRow(new Object[] {
+                    rs.getInt("order_id"),
+                    rs.getString("customer_name"),
+                    rs.getString("policy_name"),
+                    total.setScale(
+                        2, RoundingMode.HALF_UP
+                    ).toPlainString(),
+                    date == null ? "" : date.toString(),
+                    rs.getString("status")
+                });
+            }
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load orders: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+
+
+
+private int getSelectedOrderId() {
+
+    int selectedRow = tblOrders.getSelectedRow();
+
+    if (selectedRow == -1) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Please select an order from Order Records."
+        );
+        return -1;
+    }
+
+    int modelRow =
+        tblOrders.convertRowIndexToModel(selectedRow);
+
+    return Integer.parseInt(
+        String.valueOf(
+            tblOrders.getModel().getValueAt(modelRow, 0)
+        )
+    );
+}
+
+
+private void cancelSavedOrder() {
+
+    int orderId = getSelectedOrderId();
+
+    if (orderId == -1) {
+        return;
+    }
+
+    int confirm = JOptionPane.showConfirmDialog(
+        this,
+        "Cancel Order #" + orderId + "?",
+        "Confirm Cancellation",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String sql =
+        "UPDATE orders SET status = 'CANCELLED' "
+      + "WHERE order_id = ? AND status = 'PENDING'";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, orderId);
+
+        int updated = stmt.executeUpdate();
+
+        if (updated == 1) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Order #" + orderId + " cancelled."
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Only PENDING orders can be cancelled."
+            );
+        }
+
+        loadOrders(txtSearchOrders.getText().trim());
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to cancel order: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+
+private void editSavedOrder() {
+
+    int orderId = getSelectedOrderId();
+
+    if (orderId == -1) {
+        return;
+    }
+
+    if (!customerSearch.hasSelectedCustomer() ||
+        cmbShopPolicy.getSelectedIndex() <= 0) {
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Select the new customer and shop policy first."
+        );
+        return;
+    }
+
+    int customerId;
+    int policyId;
+
+    try {
+        String customer =
+            (String) cmbCustomer.getSelectedItem();
+
+        String policy =
+            (String) cmbShopPolicy.getSelectedItem();
+
+        customerId = Integer.parseInt(
+            customer.split(" - ", 2)[0]
+        );
+
+        policyId = Integer.parseInt(
+            policy.split(" - ", 2)[0]
+        );
+
+    } catch (RuntimeException e) {
+        JOptionPane.showMessageDialog(
+            this, "Invalid customer or policy."
+        );
+        return;
+    }
+
+    int confirm = JOptionPane.showConfirmDialog(
+        this,
+        "Update the customer and policy for Order #"
+        + orderId + "?\nService items will not change.",
+        "Confirm Edit",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String sql =
+        "UPDATE orders o "
+      + "JOIN shop_policies p ON p.policy_id = ? "
+      + "SET o.customer_id = ?, o.policy_id = ?, "
+      + "o.free_days_of_ready = p.free_storage_days, "
+      + "o.fee_per_day_if_ready = p.storage_fee_per_day "
+      + "WHERE o.order_id = ? "
+      + "AND o.status = 'PENDING'";
+
+    try (Connection conn = DatabaseConnection.open();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, policyId);
+        stmt.setInt(2, customerId);
+        stmt.setInt(3, policyId);
+        stmt.setInt(4, orderId);
+
+        int updated = stmt.executeUpdate();
+
+        if (updated == 1) {
+            JOptionPane.showMessageDialog(
+                this, "Order information updated!"
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Order could not be updated. "
+                + "Only PENDING orders can be edited."
+            );
+        }
+
+        loadOrders(txtSearchOrders.getText().trim());
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to edit order: " + e.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
+
+    private void saveIntegratedOrder() {
+        if (items.isEmpty() || !customerSearch.hasSelectedCustomer() || cmbShopPolicy.getSelectedIndex() <= 0) {
+            JOptionPane.showMessageDialog(this, "Select a customer, policy, and at least one order item."); return;
+        }
+        try (Connection conn = DatabaseConnection.open()) {
+            conn.setAutoCommit(false);
+            try {
+                int customer = Integer.parseInt(cmbCustomer.getSelectedItem().toString().split(" - ",2)[0]);
+                int policy = Integer.parseInt(cmbShopPolicy.getSelectedItem().toString().split(" - ",2)[0]);
+                int orderId;
+                try (PreparedStatement ps=conn.prepareStatement("INSERT INTO orders (customer_id,policy_id,order_date,status) VALUES (?,?,NOW(),'PENDING')", Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setInt(1,customer); ps.setInt(2,policy); ps.executeUpdate();
+                    try(ResultSet keys=ps.getGeneratedKeys()){ if(!keys.next()) throw new SQLException("Missing order ID"); orderId=keys.getInt(1); }
+                }
+                for(OrderItem item:items) {
+                    BigDecimal weight=item.weight().setScale(3,RoundingMode.UNNECESSARY);
+                    try(PreparedStatement ps=conn.prepareStatement("INSERT INTO order_details (order_id,service_id,weight_kg,unit_price,load_capacity_kg) VALUES (?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)) {
+                        ps.setInt(1,orderId); ps.setInt(2,item.service().id()); ps.setBigDecimal(3,weight); ps.setBigDecimal(4,item.service().price()); ps.setBigDecimal(5,item.service().capacity()); ps.executeUpdate();
+                        try(ResultSet keys=ps.getGeneratedKeys()) {
+                            if(!keys.next()) throw new SQLException("Missing item ID"); int detail=keys.getInt(1);
+                            for(AddOnSelection extra:item.extras()) {
+                                new BillingDAO().getAddOnSelection(extra.getAddOnId(),extra.getQuantity());
+                                try(PreparedStatement a=conn.prepareStatement("INSERT INTO order_detail_add_ons (detail_id,add_on_id,quantity,unit_price) VALUES (?,?,?,?)")) {
+                                    a.setInt(1,detail); a.setInt(2,extra.getAddOnId()); a.setInt(3,extra.getQuantity()); a.setBigDecimal(4,extra.getUnitPrice()); a.executeUpdate();
+                                }
+                            }
+                        }
+                    }
+                }
+                conn.commit(); items.clear(); clearItem(); renderOrderItems(); loadOrders(); JOptionPane.showMessageDialog(this,"Order #"+orderId+" saved.");
+            } catch(Exception ex) { conn.rollback(); throw ex; }
+        } catch(Exception ex) { showBillingError(ex); }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         lblTitle = new javax.swing.JLabel();
-        pnlOrderInformation = new javax.swing.JPanel();
         lblCustomer = new javax.swing.JLabel();
-        cmbCustomer = new javax.swing.JComboBox();
+        cmbCustomer = new javax.swing.JComboBox<>();
         lblShopPolicy = new javax.swing.JLabel();
-        cmbShopPolicy = new javax.swing.JComboBox();
-        pnlServiceEditor = new javax.swing.JPanel();
+        cmbShopPolicy = new javax.swing.JComboBox<>();
+        pnlOrderInformation = new javax.swing.JPanel();
         lblService = new javax.swing.JLabel();
-        cmbService = new javax.swing.JComboBox();
+        cmbService = new javax.swing.JComboBox<>();
         lblWeight = new javax.swing.JLabel();
         txtWeight = new javax.swing.JTextField();
         lblAddOn = new javax.swing.JLabel();
-        cmbAddOn = new javax.swing.JComboBox();
+        cmbAddOn = new javax.swing.JComboBox<>();
         lblQuantity = new javax.swing.JLabel();
         spnQuantity = new javax.swing.JSpinner();
         lblUnitPrice = new javax.swing.JLabel();
         txtUnitPrice = new javax.swing.JTextField();
         btnAddAddOn = new javax.swing.JButton();
         btnRemoveAddOn = new javax.swing.JButton();
-        scrSelectedAddOns = new javax.swing.JScrollPane();
         tblSelectedAddOns = new javax.swing.JTable();
+        scrSelectedAddOns = new javax.swing.JScrollPane();
         lblItemHint = new javax.swing.JLabel();
         btnClearItem = new javax.swing.JButton();
         btnAddToOrder = new javax.swing.JButton();
-        pnlOrderItems = new javax.swing.JPanel();
-        scrOrderItems = new javax.swing.JScrollPane();
+        pnlServiceEditor = new javax.swing.JPanel();
         tblOrderItems = new javax.swing.JTable();
+        scrOrderItems = new javax.swing.JScrollPane();
         btnEditItem = new javax.swing.JButton();
         btnRemoveItem = new javax.swing.JButton();
         btnClearOrderItems = new javax.swing.JButton();
-        pnlBillingSummary = new javax.swing.JPanel();
+        pnlOrderItems = new javax.swing.JPanel();
         lblServiceSubtotal = new javax.swing.JLabel();
         txtServiceSubtotal = new javax.swing.JTextField();
         lblAddOnSubtotal = new javax.swing.JLabel();
@@ -271,17 +634,19 @@ public class OrderForm extends javax.swing.JFrame {
         txtStorageFee = new javax.swing.JTextField();
         lblTotalAmount = new javax.swing.JLabel();
         txtTotalAmount = new javax.swing.JTextField();
-        pnlOrderRecords = new javax.swing.JPanel();
+        pnlBillingSummary = new javax.swing.JPanel();
         lblSearchOrders = new javax.swing.JLabel();
         txtSearchOrders = new javax.swing.JTextField();
         btnSearchOrders = new javax.swing.JButton();
-        scrOrders = new javax.swing.JScrollPane();
         tblOrders = new javax.swing.JTable();
-        pnlOrderActions = new javax.swing.JPanel();
+        scrOrders = new javax.swing.JScrollPane();
+        pnlOrderRecords = new javax.swing.JPanel();
         btnSaveOrder = new javax.swing.JButton();
         btnEditOrder = new javax.swing.JButton();
         btnCancelOrder = new javax.swing.JButton();
         btnRefreshOrders = new javax.swing.JButton();
+        pnlOrderActions = new javax.swing.JPanel();
+
         pnlPayment = new javax.swing.JPanel();
         lblCashReceived = new javax.swing.JLabel();
         txtCashReceived = new javax.swing.JTextField();
@@ -293,52 +658,50 @@ public class OrderForm extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Orders & Billing | Group 4");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
-        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22));
+        lblTitle.setHorizontalAlignment(0);
         lblTitle.setText("ORDERS & BILLING");
-
-        pnlOrderInformation.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Order Information", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         lblCustomer.setText("Customer:");
 
-        cmbCustomer.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Select Customer" }));
+        cmbCustomer.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Customer" }));
 
         lblShopPolicy.setText("Shop Policy:");
 
-        cmbShopPolicy.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Select Policy" }));
+        cmbShopPolicy.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Policy" }));
+
+        pnlOrderInformation.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Order Information", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
 
         javax.swing.GroupLayout pnlOrderInformationLayout = new javax.swing.GroupLayout(pnlOrderInformation);
         pnlOrderInformation.setLayout(pnlOrderInformationLayout);
         pnlOrderInformationLayout.setHorizontalGroup(
             pnlOrderInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderInformationLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addComponent(lblCustomer)
-                .addGap(8, 8, 8)
-                .addComponent(cmbCustomer, 0, 399, Short.MAX_VALUE)
-                .addGap(28, 28, 28)
-                .addComponent(lblShopPolicy)
-                .addGap(8, 8, 8)
-                .addComponent(cmbShopPolicy, 0, 399, Short.MAX_VALUE)
-                .addGap(12, 12, 12))
+                .addGroup(pnlOrderInformationLayout.createSequentialGroup()
+                    .addGap(12, 12, 12)
+                    .addComponent(lblCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addComponent(cmbCustomer, 0, 320, Short.MAX_VALUE)
+                    .addGap(28, 28, 28)
+                    .addComponent(lblShopPolicy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addComponent(cmbShopPolicy, 0, 320, Short.MAX_VALUE)
+                    .addGap(12, 12, 12))
         );
         pnlOrderInformationLayout.setVerticalGroup(
             pnlOrderInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderInformationLayout.createSequentialGroup()
-                .addGap(6, 6, 6)
-                .addGroup(pnlOrderInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblCustomer)
-                    .addComponent(cmbCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblShopPolicy)
-                    .addComponent(cmbShopPolicy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(8, 8, 8))
+                .addGroup(pnlOrderInformationLayout.createSequentialGroup()
+                    .addGap(6, 6, 6)
+                    .addGroup(pnlOrderInformationLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblShopPolicy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbShopPolicy, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(8, 8, 8))
         );
-
-        pnlServiceEditor.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Service & Optional Add-ons", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         lblService.setText("Laundry Service:");
 
-        cmbService.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Select Service" }));
+        cmbService.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Service" }));
 
         lblWeight.setText("Weight (kg):");
 
@@ -346,7 +709,7 @@ public class OrderForm extends javax.swing.JFrame {
 
         lblAddOn.setText("Add-on (optional):");
 
-        cmbAddOn.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Select Add-on" }));
+        cmbAddOn.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select Add-on" }));
 
         lblQuantity.setText("Quantity:");
 
@@ -355,7 +718,7 @@ public class OrderForm extends javax.swing.JFrame {
         lblUnitPrice.setText("Unit Price:");
 
         txtUnitPrice.setEditable(false);
-        txtUnitPrice.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtUnitPrice.setHorizontalAlignment(4);
         txtUnitPrice.setText("0.00");
 
         btnAddAddOn.setText("Add Add-on");
@@ -365,21 +728,15 @@ public class OrderForm extends javax.swing.JFrame {
         btnRemoveAddOn.addActionListener(this::btnRemoveAddOnActionPerformed);
 
         tblSelectedAddOns.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "Add-on", "Quantity", "Unit Price", "Amount"
-            }
+            new Object [][] {},
+            new String [] { "Add-on", "Quantity", "Unit Price", "Amount" }
         ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false
-            };
-
+            @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+                return false;
             }
         });
+
         scrSelectedAddOns.setViewportView(tblSelectedAddOns);
 
         lblItemHint.setText("Add-ons apply to the service above. Leave the list empty if none are needed.");
@@ -390,93 +747,87 @@ public class OrderForm extends javax.swing.JFrame {
         btnAddToOrder.setText("Add to Order");
         btnAddToOrder.addActionListener(this::btnAddToOrderActionPerformed);
 
+        pnlServiceEditor.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Service & Optional Add-ons", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
+
         javax.swing.GroupLayout pnlServiceEditorLayout = new javax.swing.GroupLayout(pnlServiceEditor);
         pnlServiceEditor.setLayout(pnlServiceEditorLayout);
         pnlServiceEditorLayout.setHorizontalGroup(
             pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlServiceEditorLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlServiceEditorLayout.createSequentialGroup()
-                        .addComponent(lblService, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(8, 8, 8)
-                        .addComponent(cmbService, 0, 629, Short.MAX_VALUE)
-                        .addGap(24, 24, 24)
-                        .addComponent(lblWeight)
-                        .addGap(8, 8, 8)
-                        .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(pnlServiceEditorLayout.createSequentialGroup()
-                        .addComponent(lblAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(8, 8, 8)
-                        .addComponent(cmbAddOn, 0, 322, Short.MAX_VALUE)
-                        .addGap(16, 16, 16)
-                        .addComponent(lblQuantity)
-                        .addGap(6, 6, 6)
-                        .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(16, 16, 16)
-                        .addComponent(lblUnitPrice)
-                        .addGap(6, 6, 6)
-                        .addComponent(txtUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(16, 16, 16)
-                        .addComponent(btnAddAddOn)
-                        .addGap(6, 6, 6)
-                        .addComponent(btnRemoveAddOn))
-                    .addComponent(scrSelectedAddOns, 0, 959, Short.MAX_VALUE)
-                    .addGroup(pnlServiceEditorLayout.createSequentialGroup()
-                        .addComponent(lblItemHint, 0, 715, Short.MAX_VALUE)
-                        .addGap(12, 12, 12)
-                        .addComponent(btnClearItem)
-                        .addGap(8, 8, 8)
-                        .addComponent(btnAddToOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(12, 12, 12))
+                .addGroup(pnlServiceEditorLayout.createSequentialGroup()
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(pnlServiceEditorLayout.createSequentialGroup()
+                            .addComponent(lblService, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(cmbService, 0, 420, Short.MAX_VALUE)
+                            .addGap(24, 24, 24)
+                            .addComponent(lblWeight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(pnlServiceEditorLayout.createSequentialGroup()
+                            .addComponent(lblAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(cmbAddOn, 0, 250, Short.MAX_VALUE)
+                            .addGap(16, 16, 16)
+                            .addComponent(lblQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(6, 6, 6)
+                            .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(16, 16, 16)
+                            .addComponent(lblUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(6, 6, 6)
+                            .addComponent(txtUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(16, 16, 16)
+                            .addComponent(btnAddAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(6, 6, 6)
+                            .addComponent(btnRemoveAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(scrSelectedAddOns, 0, 980, Short.MAX_VALUE)
+                        .addGroup(pnlServiceEditorLayout.createSequentialGroup()
+                            .addComponent(lblItemHint, 0, 560, Short.MAX_VALUE)
+                            .addGap(12, 12, 12)
+                            .addComponent(btnClearItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(btnAddToOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGap(12, 12, 12))
         );
         pnlServiceEditorLayout.setVerticalGroup(
             pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlServiceEditorLayout.createSequentialGroup()
-                .addGap(6, 6, 6)
-                .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblService)
-                    .addComponent(cmbService, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblWeight)
-                    .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(8, 8, 8)
-                .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblAddOn)
-                    .addComponent(cmbAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblQuantity)
-                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblUnitPrice)
-                    .addComponent(txtUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnAddAddOn)
-                    .addComponent(btnRemoveAddOn))
-                .addGap(6, 6, 6)
-                .addComponent(scrSelectedAddOns, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblItemHint)
-                    .addComponent(btnClearItem)
-                    .addComponent(btnAddToOrder))
-                .addGap(8, 8, 8))
+                .addGroup(pnlServiceEditorLayout.createSequentialGroup()
+                    .addGap(6, 6, 6)
+                    .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblService, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbService, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblWeight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtWeight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(8, 8, 8)
+                    .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnAddAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnRemoveAddOn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addComponent(scrSelectedAddOns, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addGroup(pnlServiceEditorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblItemHint, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnClearItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnAddToOrder, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(8, 8, 8))
         );
 
-        pnlOrderItems.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Order Items", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
-
         tblOrderItems.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "#", "Service", "Weight (kg)", "Add-ons", "Line Total"
-            }
+            new Object [][] {},
+            new String [] { "#", "Service", "Weight (kg)", "Add-ons", "Line Total" }
         ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
-            };
-
+            @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+                return false;
             }
         });
+
         scrOrderItems.setViewportView(tblOrderItems);
 
         btnEditItem.setText("Edit Item");
@@ -488,106 +839,106 @@ public class OrderForm extends javax.swing.JFrame {
         btnClearOrderItems.setText("Clear Items");
         btnClearOrderItems.addActionListener(this::btnClearOrderItemsActionPerformed);
 
+        pnlOrderItems.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Order Items", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
+
         javax.swing.GroupLayout pnlOrderItemsLayout = new javax.swing.GroupLayout(pnlOrderItems);
         pnlOrderItems.setLayout(pnlOrderItemsLayout);
         pnlOrderItemsLayout.setHorizontalGroup(
             pnlOrderItemsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderItemsLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addGroup(pnlOrderItemsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(scrOrderItems, 0, 669, Short.MAX_VALUE)
-                    .addGroup(pnlOrderItemsLayout.createSequentialGroup()
-                        .addComponent(btnEditItem)
-                        .addGap(8, 8, 8)
-                        .addComponent(btnRemoveItem)
-                        .addGap(8, 8, 8)
-                        .addComponent(btnClearOrderItems)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addGap(12, 12, 12))
+                .addGroup(pnlOrderItemsLayout.createSequentialGroup()
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlOrderItemsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(scrOrderItems, 0, 690, Short.MAX_VALUE)
+                        .addGroup(pnlOrderItemsLayout.createSequentialGroup()
+                            .addComponent(btnEditItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(btnRemoveItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(btnClearOrderItems, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(0, 0, Short.MAX_VALUE)))
+                    .addGap(12, 12, 12))
         );
         pnlOrderItemsLayout.setVerticalGroup(
             pnlOrderItemsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderItemsLayout.createSequentialGroup()
-                .addGap(4, 4, 4)
-                .addComponent(scrOrderItems, 0, 0, Short.MAX_VALUE)
-                .addGap(6, 6, 6)
-                .addGroup(pnlOrderItemsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnEditItem)
-                    .addComponent(btnRemoveItem)
-                    .addComponent(btnClearOrderItems))
-                .addGap(8, 8, 8))
+                .addGroup(pnlOrderItemsLayout.createSequentialGroup()
+                    .addGap(4, 4, 4)
+                    .addComponent(scrOrderItems, 0, 64, Short.MAX_VALUE)
+                    .addGap(6, 6, 6)
+                    .addGroup(pnlOrderItemsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(btnEditItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnRemoveItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnClearOrderItems, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(8, 8, 8))
         );
-
-        pnlBillingSummary.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Billing Summary", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         lblServiceSubtotal.setText("Service Subtotal:");
 
         txtServiceSubtotal.setEditable(false);
-        txtServiceSubtotal.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtServiceSubtotal.setHorizontalAlignment(4);
         txtServiceSubtotal.setText("0.00");
 
         lblAddOnSubtotal.setText("Add-on Subtotal:");
 
         txtAddOnSubtotal.setEditable(false);
-        txtAddOnSubtotal.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtAddOnSubtotal.setHorizontalAlignment(4);
         txtAddOnSubtotal.setText("0.00");
 
         lblStorageFee.setText("Storage Fee:");
 
         txtStorageFee.setEditable(false);
-        txtStorageFee.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtStorageFee.setHorizontalAlignment(4);
         txtStorageFee.setText("0.00");
 
-        lblTotalAmount.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblTotalAmount.setFont(new java.awt.Font("Segoe UI", 1, 14));
         lblTotalAmount.setText("Total Amount:");
 
+        txtTotalAmount.setFont(new java.awt.Font("Segoe UI", 1, 16));
         txtTotalAmount.setEditable(false);
-        txtTotalAmount.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
-        txtTotalAmount.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtTotalAmount.setHorizontalAlignment(4);
         txtTotalAmount.setText("0.00");
+
+        pnlBillingSummary.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Billing Summary", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
 
         javax.swing.GroupLayout pnlBillingSummaryLayout = new javax.swing.GroupLayout(pnlBillingSummary);
         pnlBillingSummary.setLayout(pnlBillingSummaryLayout);
         pnlBillingSummaryLayout.setHorizontalGroup(
             pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlBillingSummaryLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblServiceSubtotal)
-                    .addComponent(lblAddOnSubtotal)
-                    .addComponent(lblStorageFee)
-                    .addComponent(lblTotalAmount))
-                .addGap(12, 12, 12)
-                .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtServiceSubtotal, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(txtAddOnSubtotal, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(txtStorageFee, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(txtTotalAmount, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(12, 12, 12))
+                .addGroup(pnlBillingSummaryLayout.createSequentialGroup()
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(lblServiceSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblAddOnSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblStorageFee, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblTotalAmount, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(txtServiceSubtotal, 0, 92, Short.MAX_VALUE)
+                        .addComponent(txtAddOnSubtotal, 0, 92, Short.MAX_VALUE)
+                        .addComponent(txtStorageFee, 0, 92, Short.MAX_VALUE)
+                        .addComponent(txtTotalAmount, 0, 92, Short.MAX_VALUE))
+                    .addGap(12, 12, 12))
         );
         pnlBillingSummaryLayout.setVerticalGroup(
             pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlBillingSummaryLayout.createSequentialGroup()
-                .addGap(4, 4, 4)
-                .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblServiceSubtotal)
-                    .addComponent(txtServiceSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblAddOnSubtotal)
-                    .addComponent(txtAddOnSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblStorageFee)
-                    .addComponent(txtStorageFee, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTotalAmount)
-                    .addComponent(txtTotalAmount, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(9, Short.MAX_VALUE))
+                .addGroup(pnlBillingSummaryLayout.createSequentialGroup()
+                    .addGap(4, 4, 4)
+                    .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblServiceSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtServiceSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblAddOnSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtAddOnSubtotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblStorageFee, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtStorageFee, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(pnlBillingSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblTotalAmount, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtTotalAmount, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(8, 8, 8))
         );
-
-        pnlOrderRecords.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Order Records", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         lblSearchOrders.setText("Search:");
 
@@ -597,50 +948,46 @@ public class OrderForm extends javax.swing.JFrame {
         btnSearchOrders.addActionListener(this::btnSearchOrdersActionPerformed);
 
         tblOrders.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "Order ID", "Customer", "Policy", "Total", "Order Date", "Status"
-            }
+            new Object [][] {},
+            new String [] { "Order ID", "Customer", "Policy", "Total", "Order Date", "Status" }
         ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
-            };
-
+            @Override
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+                return false;
             }
         });
+
         scrOrders.setViewportView(tblOrders);
+
+        pnlOrderRecords.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Order Records", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14)));
 
         javax.swing.GroupLayout pnlOrderRecordsLayout = new javax.swing.GroupLayout(pnlOrderRecords);
         pnlOrderRecords.setLayout(pnlOrderRecordsLayout);
         pnlOrderRecordsLayout.setHorizontalGroup(
             pnlOrderRecordsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderRecordsLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addGroup(pnlOrderRecordsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlOrderRecordsLayout.createSequentialGroup()
-                        .addComponent(lblSearchOrders)
-                        .addGap(8, 8, 8)
-                        .addComponent(txtSearchOrders, 0, 833, Short.MAX_VALUE)
-                        .addGap(8, 8, 8)
-                        .addComponent(btnSearchOrders))
-                    .addComponent(scrOrders, 0, 959, Short.MAX_VALUE))
-                .addGap(12, 12, 12))
+                .addGroup(pnlOrderRecordsLayout.createSequentialGroup()
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlOrderRecordsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(pnlOrderRecordsLayout.createSequentialGroup()
+                            .addComponent(lblSearchOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(8, 8, 8)
+                            .addComponent(txtSearchOrders, 0, 650, Short.MAX_VALUE)
+                            .addGap(8, 8, 8)
+                            .addComponent(btnSearchOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(scrOrders, 0, 980, Short.MAX_VALUE))
+                    .addGap(12, 12, 12))
         );
         pnlOrderRecordsLayout.setVerticalGroup(
             pnlOrderRecordsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderRecordsLayout.createSequentialGroup()
-                .addGap(4, 4, 4)
-                .addGroup(pnlOrderRecordsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblSearchOrders)
-                    .addComponent(txtSearchOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSearchOrders))
-                .addGap(6, 6, 6)
-                .addComponent(scrOrders, 0, 113, Short.MAX_VALUE)
-                .addGap(8, 8, 8))
+                .addGroup(pnlOrderRecordsLayout.createSequentialGroup()
+                    .addGap(4, 4, 4)
+                    .addGroup(pnlOrderRecordsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblSearchOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtSearchOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnSearchOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addComponent(scrOrders, 0, 74, Short.MAX_VALUE)
+                    .addGap(8, 8, 8))
         );
 
         btnSaveOrder.setText("Save Order");
@@ -659,23 +1006,23 @@ public class OrderForm extends javax.swing.JFrame {
         pnlOrderActions.setLayout(pnlOrderActionsLayout);
         pnlOrderActionsLayout.setHorizontalGroup(
             pnlOrderActionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderActionsLayout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(btnSaveOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(btnEditOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(btnCancelOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(btnRefreshOrders, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(pnlOrderActionsLayout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(btnSaveOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(10, 10, 10)
+                    .addComponent(btnEditOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(10, 10, 10)
+                    .addComponent(btnCancelOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(10, 10, 10)
+                    .addComponent(btnRefreshOrders, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlOrderActionsLayout.setVerticalGroup(
             pnlOrderActionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlOrderActionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(btnSaveOrder)
-                .addComponent(btnEditOrder)
-                .addComponent(btnCancelOrder)
-                .addComponent(btnRefreshOrders))
+                .addGroup(pnlOrderActionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSaveOrder, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEditOrder, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCancelOrder, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRefreshOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         pnlPayment.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Payment Details", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
@@ -742,43 +1089,43 @@ public class OrderForm extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle, 0, 993, Short.MAX_VALUE)
-                    .addComponent(pnlOrderInformation, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlServiceEditor, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(pnlOrderItems, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(pnlBillingSummary, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(pnlPayment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addComponent(pnlOrderRecords, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlOrderActions, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(16, 16, 16))
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(16, 16, 16)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(lblTitle, 0, 1000, Short.MAX_VALUE)
+                        .addComponent(pnlOrderInformation, 0, 1000, Short.MAX_VALUE)
+                        .addComponent(pnlServiceEditor, 0, 1000, Short.MAX_VALUE)
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(pnlOrderItems, 0, 710, Short.MAX_VALUE)
+                            .addGap(12, 12, 12)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(pnlBillingSummary, javax.swing.GroupLayout.DEFAULT_SIZE, 278, Short.MAX_VALUE)
+                                .addComponent(pnlPayment, javax.swing.GroupLayout.DEFAULT_SIZE, 278, Short.MAX_VALUE)))
+                        .addComponent(pnlOrderRecords, 0, 1000, Short.MAX_VALUE)
+                        .addComponent(pnlOrderActions, 0, 1000, Short.MAX_VALUE))
+                    .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addComponent(lblTitle)
-                .addGap(8, 8, 8)
-                .addComponent(pnlOrderInformation, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addComponent(pnlServiceEditor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(pnlBillingSummary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(pnlPayment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addComponent(pnlOrderItems, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(8, 8, 8)
-                .addComponent(pnlOrderRecords, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
-                .addComponent(pnlOrderActions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12))
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(12, 12, 12)
+                    .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addComponent(pnlOrderInformation, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addComponent(pnlServiceEditor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(8, 8, 8)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(pnlOrderItems, 0, 138, Short.MAX_VALUE)
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(pnlBillingSummary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(6, 6, 6)
+                            .addComponent(pnlPayment, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGap(8, 8, 8)
+                    .addComponent(pnlOrderRecords, 0, 138, Short.MAX_VALUE)
+                    .addGap(8, 8, 8)
+                    .addComponent(pnlOrderActions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(12, 12, 12))
         );
 
         pack();
@@ -822,27 +1169,27 @@ public class OrderForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnClearOrderItemsActionPerformed
 
     private void btnSearchOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchOrdersActionPerformed
-        // Functionality will be implemented in a later stage.
+        loadOrders(txtSearchOrders.getText().trim());
     }//GEN-LAST:event_btnSearchOrdersActionPerformed
 
     private void btnSaveOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        saveIntegratedOrder();
     }//GEN-LAST:event_btnSaveOrderActionPerformed
 
     private void btnEditOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        editSavedOrder();
     }//GEN-LAST:event_btnEditOrderActionPerformed
 
     private void btnCancelOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelOrderActionPerformed
-        // Functionality will be implemented in a later stage.
+        cancelSavedOrder();
     }//GEN-LAST:event_btnCancelOrderActionPerformed
 
     private void btnRefreshOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshOrdersActionPerformed
-        // Functionality will be implemented in a later stage.
+        loadCustomers(); loadShopPolicies(); loadOrders();
     }//GEN-LAST:event_btnRefreshOrdersActionPerformed
 
     private void txtCashReceivedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCashReceivedActionPerformed
-        // TODO add your handling code here:
+        btnCalculateChangeActionPerformed(evt);
     }//GEN-LAST:event_txtCashReceivedActionPerformed
 
     private void btnCalculateChangeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCalculateChangeActionPerformed
@@ -875,6 +1222,7 @@ try {
     }//GEN-LAST:event_btnCalculateChangeActionPerformed
 
     private void btnGenerateReceipt1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGenerateReceipt1ActionPerformed
+    txtChange.setText("0.00");
 try {
     if (tblOrderItems.getRowCount() == 0) {
         throw new IllegalArgumentException(
@@ -997,26 +1345,22 @@ try {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddAddOn;
     private javax.swing.JButton btnAddToOrder;
-    private javax.swing.JButton btnCalculateChange;
     private javax.swing.JButton btnCancelOrder;
     private javax.swing.JButton btnClearItem;
     private javax.swing.JButton btnClearOrderItems;
     private javax.swing.JButton btnEditItem;
     private javax.swing.JButton btnEditOrder;
-    private javax.swing.JButton btnGenerateReceipt1;
     private javax.swing.JButton btnRefreshOrders;
     private javax.swing.JButton btnRemoveAddOn;
     private javax.swing.JButton btnRemoveItem;
     private javax.swing.JButton btnSaveOrder;
     private javax.swing.JButton btnSearchOrders;
-    private javax.swing.JComboBox cmbAddOn;
-    private javax.swing.JComboBox cmbCustomer;
-    private javax.swing.JComboBox cmbService;
-    private javax.swing.JComboBox cmbShopPolicy;
+    private javax.swing.JComboBox<String> cmbAddOn;
+    private javax.swing.JComboBox<String> cmbCustomer;
+    private javax.swing.JComboBox<String> cmbService;
+    private javax.swing.JComboBox<String> cmbShopPolicy;
     private javax.swing.JLabel lblAddOn;
     private javax.swing.JLabel lblAddOnSubtotal;
-    private javax.swing.JLabel lblCashReceived;
-    private javax.swing.JLabel lblChange;
     private javax.swing.JLabel lblCustomer;
     private javax.swing.JLabel lblItemHint;
     private javax.swing.JLabel lblQuantity;
@@ -1034,7 +1378,6 @@ try {
     private javax.swing.JPanel pnlOrderInformation;
     private javax.swing.JPanel pnlOrderItems;
     private javax.swing.JPanel pnlOrderRecords;
-    private javax.swing.JPanel pnlPayment;
     private javax.swing.JPanel pnlServiceEditor;
     private javax.swing.JScrollPane scrOrderItems;
     private javax.swing.JScrollPane scrOrders;
@@ -1044,13 +1387,18 @@ try {
     private javax.swing.JTable tblOrders;
     private javax.swing.JTable tblSelectedAddOns;
     private javax.swing.JTextField txtAddOnSubtotal;
-    private javax.swing.JTextField txtCashReceived;
-    private javax.swing.JTextField txtChange;
     private javax.swing.JTextField txtSearchOrders;
     private javax.swing.JTextField txtServiceSubtotal;
     private javax.swing.JTextField txtStorageFee;
     private javax.swing.JTextField txtTotalAmount;
     private javax.swing.JTextField txtUnitPrice;
     private javax.swing.JTextField txtWeight;
+    private javax.swing.JPanel pnlPayment;
+    private javax.swing.JLabel lblCashReceived;
+    private javax.swing.JTextField txtCashReceived;
+    private javax.swing.JLabel lblChange;
+    private javax.swing.JTextField txtChange;
+    private javax.swing.JButton btnCalculateChange;
+    private javax.swing.JButton btnGenerateReceipt1;
     // End of variables declaration//GEN-END:variables
 }

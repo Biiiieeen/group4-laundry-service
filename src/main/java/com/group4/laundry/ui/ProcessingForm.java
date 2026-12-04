@@ -1,9 +1,139 @@
 package com.group4.laundry.ui;
 /** Empty module. Planned tables: orders, shop_policies. */
 public class ProcessingForm extends javax.swing.JFrame {
+private final com.group4.laundry.service.ProcessingService processingService =
+            new com.group4.laundry.service.ProcessingService();
+    private final java.time.format.DateTimeFormatter dtf =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private long billingRequest;
+
     public ProcessingForm() {
         initComponents();
+        tblOrders.getTableHeader().setResizingAllowed(false);
+        tblOrders.getTableHeader().setReorderingAllowed(false);
         setLocationRelativeTo(null);
+        tblOrders.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                populateSelectedOrder();
+            }
+        });
+        updateActionButtons(null);
+        loadOrders();
+    }
+
+    private void loadOrders() {
+        String keyword = txtSearch.getText();
+        String status = (String) cmbStatusFilter.getSelectedItem();
+        String selectedOrderId = txtOrderId.getText();
+
+        new javax.swing.SwingWorker<java.util.List<com.group4.laundry.model.ProcessingOrder>, Void>() {
+            @Override
+            protected java.util.List<com.group4.laundry.model.ProcessingOrder> doInBackground() throws Exception {
+                return processingService.searchOrders(keyword, status);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    javax.swing.table.DefaultTableModel model =
+                            (javax.swing.table.DefaultTableModel) tblOrders.getModel();
+                    model.setRowCount(0);
+                    for (com.group4.laundry.model.ProcessingOrder o : get()) {
+                        model.addRow(new Object[]{
+                            o.getOrderId(),
+                            o.getCustomerName(),
+                            o.getOrderDate() == null ? "" : o.getOrderDate().format(dtf),
+                            o.getStatus(),
+                            o.getReadyAt() == null ? "" : o.getReadyAt().format(dtf),
+                            o.getClaimedAt() == null ? "" : o.getClaimedAt().format(dtf),
+                            o.getFreeDaysOfReady() == null ? "" : o.getFreeDaysOfReady(),
+                            o.getFeePerDayIfReady() == null ? "" : o.getFeePerDayIfReady()
+                        });
+                    }
+                    for (int row = 0; row < model.getRowCount(); row++) {
+                        if (String.valueOf(model.getValueAt(row, 0)).equals(selectedOrderId)) {
+                            int viewRow = tblOrders.convertRowIndexToView(row);
+                            if (viewRow >= 0) tblOrders.setRowSelectionInterval(viewRow, viewRow);
+                            break;
+                        }
+                    }
+                } catch (Exception ex) {
+                    javax.swing.JOptionPane.showMessageDialog(ProcessingForm.this,
+                            "Failed to load orders: " + ex.getMessage(),
+                            "Database Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private void populateSelectedOrder() {
+        final long request = ++billingRequest;
+        txtTotalAmount.setToolTipText(null);
+        int row = tblOrders.getSelectedRow();
+        if (row < 0) {
+            txtOrderId.setText("");
+            txtCustomer.setText("");
+            txtCurrentStatus.setText("");
+            txtReadyAt.setText("");
+            txtClaimedAt.setText("");
+            txtFreeDays.setText("");
+            txtFeePerDay.setText("");
+            txtTotalAmount.setText("₱0.00");
+            updateActionButtons(null);
+            return;
+        }
+        txtOrderId.setText(String.valueOf(tblOrders.getValueAt(row, 0)));
+        txtCustomer.setText(String.valueOf(tblOrders.getValueAt(row, 1)));
+        String status = String.valueOf(tblOrders.getValueAt(row, 3));
+        txtCurrentStatus.setText(status);
+        txtReadyAt.setText(String.valueOf(tblOrders.getValueAt(row, 4)));
+        txtClaimedAt.setText(String.valueOf(tblOrders.getValueAt(row, 5)));
+        txtFreeDays.setText(String.valueOf(tblOrders.getValueAt(row, 6)));
+        txtFeePerDay.setText(String.valueOf(tblOrders.getValueAt(row, 7)));
+
+        updateActionButtons(status);
+        btnMarkClaimed.setEnabled(false);
+        txtTotalAmount.setText("Loading...");
+        final int orderId = Integer.parseInt(txtOrderId.getText());
+        new javax.swing.SwingWorker<java.math.BigDecimal, Void>() {
+            @Override
+            protected java.math.BigDecimal doInBackground() throws Exception {
+                return new com.group4.laundry.dao.BillingDAO().getSavedOrderTotal(orderId);
+            }
+
+            @Override
+            protected void done() {
+                if (request != billingRequest || !txtOrderId.getText().equals(Integer.toString(orderId))) return;
+                try {
+                    txtTotalAmount.setText("₱" + get().toPlainString());
+                    txtTotalAmount.setToolTipText("Saved service charges + add-ons + storage fee");
+                    updateActionButtons(txtCurrentStatus.getText());
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    showBillingFailure("Billing was interrupted. Refresh to try again.");
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    showBillingFailure(ex.getCause().getMessage());
+                }
+            }
+        }.execute();
+    }
+
+    private void showBillingFailure(String message) {
+        txtTotalAmount.setText("Unavailable");
+        txtTotalAmount.setToolTipText(message);
+        btnMarkClaimed.setEnabled(false);
+    }
+
+    private void updateActionButtons(String status) {
+        if (status == null || status.isEmpty()) {
+            btnUpdateStage.setEnabled(false);
+            btnMarkReady.setEnabled(false);
+            btnMarkClaimed.setEnabled(false);
+            return;
+        }
+        btnUpdateStage.setEnabled("PENDING".equals(status) || "WASHING".equals(status) || "DRYING".equals(status));
+        btnMarkReady.setEnabled("FOLDING".equals(status));
+        btnMarkClaimed.setEnabled("READY".equals(status));
     }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -57,7 +187,7 @@ public class ProcessingForm extends javax.swing.JFrame {
 
         jLabel2.setText("Status:");
 
-        cmbStatusFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "RECEIVED", "WASHING", "DRYING", "FOLDING", "READY", "CLAIMED" }));
+        cmbStatusFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "PENDING", "WASHING", "DRYING", "FOLDING", "READY", "CLAIMED" }));
         cmbStatusFilter.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cmbStatusFilterActionPerformed(evt);
@@ -214,15 +344,35 @@ public class ProcessingForm extends javax.swing.JFrame {
 
         btnRefresh.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
 
         btnMarkClaimed.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnMarkClaimed.setText("Mark Claimed (Pickup)");
+        btnMarkClaimed.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnMarkClaimedActionPerformed(evt);
+            }
+        });
 
         btnMarkReady.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnMarkReady.setText("Mark Ready");
+        btnMarkReady.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnMarkReadyActionPerformed(evt);
+            }
+        });
 
         btnUpdateStage.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnUpdateStage.setText("Update Stage");
+        btnUpdateStage.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdateStageActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -349,19 +499,21 @@ public class ProcessingForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cmbStatusFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusFilterActionPerformed
-        // TODO add your handling code here:
+        loadOrders();
     }//GEN-LAST:event_cmbStatusFilterActionPerformed
 
     private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
-        // TODO add your handling code here:
+        loadOrders();
     }//GEN-LAST:event_txtSearchActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        // TODO add your handling code here:
+        loadOrders();
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnClearFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearFilterActionPerformed
-        // TODO add your handling code here:
+        txtSearch.setText("");
+        cmbStatusFilter.setSelectedIndex(0);
+        loadOrders();
     }//GEN-LAST:event_btnClearFilterActionPerformed
 
     private void txtCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCustomerActionPerformed
@@ -379,6 +531,43 @@ public class ProcessingForm extends javax.swing.JFrame {
     private void txtCurrentStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCurrentStatusActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtCurrentStatusActionPerformed
+
+    private void btnUpdateStageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateStageActionPerformed
+        try {
+            int orderId = Integer.parseInt(txtOrderId.getText());
+            String current = txtCurrentStatus.getText();
+            String next = (String) cmbNextStatus.getSelectedItem();
+            processingService.advanceStage(orderId, current, next);
+        loadOrders();
+    } catch (Exception ex) {
+        javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage(), "Warning", javax.swing.JOptionPane.WARNING_MESSAGE);
+    }
+    }//GEN-LAST:event_btnUpdateStageActionPerformed
+
+    private void btnMarkReadyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkReadyActionPerformed
+        try {
+            int orderId = Integer.parseInt(txtOrderId.getText());
+            processingService.markReady(orderId, txtCurrentStatus.getText());
+        loadOrders();
+    } catch (Exception ex) {
+        javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage(), "Warning", javax.swing.JOptionPane.WARNING_MESSAGE);
+    }
+    }//GEN-LAST:event_btnMarkReadyActionPerformed
+
+    private void btnMarkClaimedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkClaimedActionPerformed
+        try {
+            int orderId = Integer.parseInt(txtOrderId.getText());
+            processingService.markClaimed(orderId, txtCurrentStatus.getText());
+        loadOrders();
+    } catch (Exception ex) {
+        javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage(), "Warning", javax.swing.JOptionPane.WARNING_MESSAGE);
+    }
+    }//GEN-LAST:event_btnMarkClaimedActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        tblOrders.clearSelection();
+        loadOrders();
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnClearFilter;

@@ -26,15 +26,15 @@
           <Group type="102" attributes="0">
               <EmptySpace min="16" pref="16" max="16" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
-                  <Component id="lblTitle" min="0" pref="993" max="32767" attributes="0"/>
+                  <Component id="lblTitle" min="0" pref="1000" max="32767" attributes="0"/>
                   <Component id="pnlOrderInformation" min="0" max="32767" attributes="0"/>
                   <Component id="pnlServiceEditor" min="0" max="32767" attributes="0"/>
                   <Group type="102" attributes="0">
                       <Component id="pnlOrderItems" min="0" max="32767" attributes="0"/>
-                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                      <EmptySpace min="12" pref="12" max="12" attributes="0"/>
                       <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="pnlBillingSummary" max="32767" attributes="0"/>
-                          <Component id="pnlPayment" max="32767" attributes="0"/>
+                          <Component id="pnlBillingSummary" pref="278" max="32767" attributes="0"/>
+                          <Component id="pnlPayment" pref="278" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                   <Component id="pnlOrderRecords" min="0" max="32767" attributes="0"/>
@@ -55,12 +55,12 @@
               <Component id="pnlServiceEditor" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
+                  <Component id="pnlOrderItems" min="0" max="32767" attributes="0"/>
                   <Group type="102" attributes="0">
                       <Component id="pnlBillingSummary" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace max="-2" attributes="0"/>
-                      <Component id="pnlPayment" max="32767" attributes="0"/>
+                      <EmptySpace min="6" pref="6" max="6" attributes="0"/>
+                      <Component id="pnlPayment" min="-2" max="-2" attributes="0"/>
                   </Group>
-                  <Component id="pnlOrderItems" min="0" max="32767" attributes="0"/>
               </Group>
               <EmptySpace min="8" pref="8" max="8" attributes="0"/>
               <Component id="pnlOrderRecords" min="0" max="32767" attributes="0"/>
@@ -99,11 +99,11 @@
                   <EmptySpace min="12" pref="12" max="12" attributes="0"/>
                   <Component id="lblCustomer" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                  <Component id="cmbCustomer" min="0" pref="399" max="32767" attributes="0"/>
+                  <Component id="cmbCustomer" min="0" pref="320" max="32767" attributes="0"/>
                   <EmptySpace min="28" pref="28" max="28" attributes="0"/>
                   <Component id="lblShopPolicy" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                  <Component id="cmbShopPolicy" min="0" pref="399" max="32767" attributes="0"/>
+                  <Component id="cmbShopPolicy" min="0" pref="320" max="32767" attributes="0"/>
                   <EmptySpace min="12" pref="12" max="12" attributes="0"/>
               </Group>
           </Group>
@@ -174,7 +174,7 @@
                       <Group type="102" attributes="0">
                           <Component id="lblService" min="-2" pref="105" max="-2" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                          <Component id="cmbService" min="0" pref="629" max="32767" attributes="0"/>
+                          <Component id="cmbService" min="0" pref="420" max="32767" attributes="0"/>
                           <EmptySpace min="24" pref="24" max="24" attributes="0"/>
                           <Component id="lblWeight" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
@@ -183,7 +183,7 @@
                       <Group type="102" attributes="0">
                           <Component id="lblAddOn" min="-2" pref="105" max="-2" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                          <Component id="cmbAddOn" min="0" pref="322" max="32767" attributes="0"/>
+                          <Component id="cmbAddOn" min="0" pref="250" max="32767" attributes="0"/>
                           <EmptySpace min="16" pref="16" max="16" attributes="0"/>
                           <Component id="lblQuantity" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="6" pref="6" max="6" attributes="0"/>
@@ -197,9 +197,9 @@
                           <EmptySpace min="6" pref="6" max="6" attributes="0"/>
                           <Component id="btnRemoveAddOn" min="-2" max="-2" attributes="0"/>
                       </Group>
-                      <Component id="scrSelectedAddOns" min="0" pref="959" max="32767" attributes="0"/>
+                      <Component id="scrSelectedAddOns" min="0" pref="980" max="32767" attributes="0"/>
                       <Group type="102" attributes="0">
-                          <Component id="lblItemHint" min="0" pref="715" max="32767" attributes="0"/>
+                          <Component id="lblItemHint" min="0" pref="560" max="32767" attributes="0"/>
                           <EmptySpace min="12" pref="12" max="12" attributes="0"/>
                           <Component id="btnClearItem" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
@@ -384,7 +384,7 @@
               <Group type="102" attributes="0">
                   <EmptySpace min="12" pref="12" max="12" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="scrOrderItems" min="0" pref="669" max="32767" attributes="0"/>
+                      <Component id="scrOrderItems" min="0" pref="690" max="32767" attributes="0"/>
                       <Group type="102" attributes="0">
                           <Component id="btnEditItem" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
@@ -487,10 +487,10 @@
                   </Group>
                   <EmptySpace min="12" pref="12" max="12" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="txtServiceSubtotal" min="0" max="32767" attributes="0"/>
-                      <Component id="txtAddOnSubtotal" min="0" max="32767" attributes="0"/>
-                      <Component id="txtStorageFee" min="0" max="32767" attributes="0"/>
-                      <Component id="txtTotalAmount" min="0" max="32767" attributes="0"/>
+                      <Component id="txtServiceSubtotal" min="0" pref="137" max="32767" attributes="0"/>
+                      <Component id="txtAddOnSubtotal" min="0" pref="92" max="32767" attributes="0"/>
+                      <Component id="txtStorageFee" min="0" pref="92" max="32767" attributes="0"/>
+                      <Component id="txtTotalAmount" min="0" pref="92" max="32767" attributes="0"/>
                   </Group>
                   <EmptySpace min="12" pref="12" max="12" attributes="0"/>
               </Group>
@@ -519,7 +519,7 @@
                       <Component id="lblTotalAmount" min="-2" max="-2" attributes="0"/>
                       <Component id="txtTotalAmount" min="-2" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace pref="9" max="32767" attributes="0"/>
+                  <EmptySpace min="8" pref="8" max="8" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -571,10 +571,10 @@
         </Component>
         <Component class="javax.swing.JTextField" name="txtTotalAmount">
           <Properties>
-            <Property name="editable" type="boolean" value="false"/>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="16" style="1"/>
             </Property>
+            <Property name="editable" type="boolean" value="false"/>
             <Property name="horizontalAlignment" type="int" value="4"/>
             <Property name="text" type="java.lang.String" value="0.00"/>
           </Properties>
@@ -601,11 +601,11 @@
                       <Group type="102" attributes="0">
                           <Component id="lblSearchOrders" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
-                          <Component id="txtSearchOrders" min="0" pref="833" max="32767" attributes="0"/>
+                          <Component id="txtSearchOrders" min="0" pref="650" max="32767" attributes="0"/>
                           <EmptySpace min="8" pref="8" max="8" attributes="0"/>
                           <Component id="btnSearchOrders" min="-2" max="-2" attributes="0"/>
                       </Group>
-                      <Component id="scrOrders" min="0" pref="959" max="32767" attributes="0"/>
+                      <Component id="scrOrders" min="0" pref="980" max="32767" attributes="0"/>
                   </Group>
                   <EmptySpace min="12" pref="12" max="12" attributes="0"/>
               </Group>
@@ -621,7 +621,7 @@
                       <Component id="btnSearchOrders" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="6" pref="6" max="6" attributes="0"/>
-                  <Component id="scrOrders" min="0" pref="113" max="32767" attributes="0"/>
+                  <Component id="scrOrders" min="0" pref="74" max="32767" attributes="0"/>
                   <EmptySpace min="8" pref="8" max="8" attributes="0"/>
               </Group>
           </Group>
