@@ -116,4 +116,41 @@ public final class BillingService {
                         .add(storageFee)
         );
     }
+    
+        // Calculate the customer's change.
+    public static BigDecimal calculateChange(
+            BigDecimal totalAmount,
+            BigDecimal cashReceived) {
+
+        if (totalAmount == null || totalAmount.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "Please add an order first.");
+        }
+
+        if (cashReceived == null) {
+            throw new IllegalArgumentException(
+                    "Please enter the cash received.");
+        }
+
+        if (cashReceived.signum() < 0) {
+            throw new IllegalArgumentException(
+                    "Cash received cannot be negative.");
+        }
+
+        try {
+            cashReceived = cashReceived.setScale(
+                    2, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException ex) {
+            throw new IllegalArgumentException(
+                    "Enter a maximum of two decimal places.");
+        }
+
+        if (cashReceived.compareTo(totalAmount) < 0) {
+            throw new IllegalArgumentException(
+                    "Insufficient payment.");
+        }
+
+        return money(cashReceived.subtract(totalAmount));
+    }
+    
 }

@@ -167,6 +167,8 @@ public class OrderForm extends javax.swing.JFrame {
         txtAddOnSubtotal.setText(extras.toPlainString());
         txtStorageFee.setText(storage.toPlainString());
         txtTotalAmount.setText(BillingService.calculateTotal(service, extras, storage).toPlainString());
+        txtCashReceived.setText("0.00");
+        txtChange.setText("0.00");
     }
 
     private int selectedOrderItem() {
@@ -645,6 +647,14 @@ private void editSavedOrder() {
         btnRefreshOrders = new javax.swing.JButton();
         pnlOrderActions = new javax.swing.JPanel();
 
+        pnlPayment = new javax.swing.JPanel();
+        lblCashReceived = new javax.swing.JLabel();
+        txtCashReceived = new javax.swing.JTextField();
+        lblChange = new javax.swing.JLabel();
+        txtChange = new javax.swing.JTextField();
+        btnCalculateChange = new javax.swing.JButton();
+        btnGenerateReceipt1 = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Orders & Billing | Group 4");
 
@@ -1015,6 +1025,66 @@ private void editSavedOrder() {
                     .addComponent(btnRefreshOrders, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
+        pnlPayment.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Payment Details", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
+
+        lblCashReceived.setText("Cash Received:");
+
+        txtCashReceived.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtCashReceived.setText("0.00");
+        txtCashReceived.addActionListener(this::txtCashReceivedActionPerformed);
+
+        lblChange.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        lblChange.setText("Change:");
+
+        txtChange.setEditable(false);
+        txtChange.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        txtChange.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+        txtChange.setText("0.00");
+
+        btnCalculateChange.setText("Calculate Change");
+        btnCalculateChange.addActionListener(this::btnCalculateChangeActionPerformed);
+
+        btnGenerateReceipt1.setText("Generate Receipt");
+        btnGenerateReceipt1.addActionListener(this::btnGenerateReceipt1ActionPerformed);
+
+        javax.swing.GroupLayout pnlPaymentLayout = new javax.swing.GroupLayout(pnlPayment);
+        pnlPayment.setLayout(pnlPaymentLayout);
+        pnlPaymentLayout.setHorizontalGroup(
+            pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlPaymentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addComponent(btnCalculateChange, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlPaymentLayout.createSequentialGroup()
+                            .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(lblChange, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblCashReceived, javax.swing.GroupLayout.DEFAULT_SIZE, 105, Short.MAX_VALUE))
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                            .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(txtChange, javax.swing.GroupLayout.DEFAULT_SIZE, 130, Short.MAX_VALUE)
+                                .addComponent(txtCashReceived))))
+                    .addComponent(btnGenerateReceipt1, javax.swing.GroupLayout.PREFERRED_SIZE, 248, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
+        pnlPaymentLayout.setVerticalGroup(
+            pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlPaymentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblCashReceived)
+                    .addComponent(txtCashReceived, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(pnlPaymentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtChange, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblChange))
+                .addGap(18, 18, 18)
+                .addComponent(btnCalculateChange)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnGenerateReceipt1)
+                .addContainerGap())
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -1028,7 +1098,9 @@ private void editSavedOrder() {
                         .addGroup(layout.createSequentialGroup()
                             .addComponent(pnlOrderItems, 0, 710, Short.MAX_VALUE)
                             .addGap(12, 12, 12)
-                            .addComponent(pnlBillingSummary, javax.swing.GroupLayout.PREFERRED_SIZE, 278, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(pnlBillingSummary, javax.swing.GroupLayout.DEFAULT_SIZE, 278, Short.MAX_VALUE)
+                                .addComponent(pnlPayment, javax.swing.GroupLayout.DEFAULT_SIZE, 278, Short.MAX_VALUE)))
                         .addComponent(pnlOrderRecords, 0, 1000, Short.MAX_VALUE)
                         .addComponent(pnlOrderActions, 0, 1000, Short.MAX_VALUE))
                     .addGap(16, 16, 16))
@@ -1045,7 +1117,10 @@ private void editSavedOrder() {
                     .addGap(8, 8, 8)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                         .addComponent(pnlOrderItems, 0, 138, Short.MAX_VALUE)
-                        .addComponent(pnlBillingSummary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(pnlBillingSummary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(6, 6, 6)
+                            .addComponent(pnlPayment, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGap(8, 8, 8)
                     .addComponent(pnlOrderRecords, 0, 138, Short.MAX_VALUE)
                     .addGap(8, 8, 8)
@@ -1113,6 +1188,160 @@ private void editSavedOrder() {
         loadCustomers(); loadShopPolicies(); loadOrders();
     }//GEN-LAST:event_btnRefreshOrdersActionPerformed
 
+    private void txtCashReceivedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCashReceivedActionPerformed
+        btnCalculateChangeActionPerformed(evt);
+    }//GEN-LAST:event_txtCashReceivedActionPerformed
+
+    private void btnCalculateChangeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCalculateChangeActionPerformed
+        txtChange.setText("0.00");
+
+try {
+    BigDecimal totalAmount =
+            new BigDecimal(txtTotalAmount.getText().trim());
+
+    BigDecimal cashReceived =
+            new BigDecimal(txtCashReceived.getText().trim());
+
+    BigDecimal change = BillingService.calculateChange(
+            totalAmount, cashReceived);
+
+    txtChange.setText(change.toPlainString());
+
+} catch (NumberFormatException ex) {
+    JOptionPane.showMessageDialog(this,
+            "Please enter a valid cash amount.",
+            "Payment Error",
+            JOptionPane.ERROR_MESSAGE);
+
+} catch (IllegalArgumentException ex) {
+    JOptionPane.showMessageDialog(this,
+            ex.getMessage(),
+            "Payment Error",
+            JOptionPane.ERROR_MESSAGE);
+}
+    }//GEN-LAST:event_btnCalculateChangeActionPerformed
+
+    private void btnGenerateReceipt1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGenerateReceipt1ActionPerformed
+    txtChange.setText("0.00");
+try {
+    if (tblOrderItems.getRowCount() == 0) {
+        throw new IllegalArgumentException(
+            "Please add an order first."
+        );
+    }
+
+    BigDecimal totalAmount = new BigDecimal(
+        txtTotalAmount.getText().trim()
+    );
+
+    BigDecimal cashReceived = new BigDecimal(
+        txtCashReceived.getText().trim()
+    );
+
+    BigDecimal change = BillingService.calculateChange(
+        totalAmount, cashReceived
+    );
+
+    txtChange.setText(change.toPlainString());
+
+    StringBuilder sb = new StringBuilder();
+
+    sb.append("GROUP 4 LAUNDRY SERVICE\n");
+    sb.append("TRANSACTION PREVIEW\n");
+    sb.append("Not a saved payment\n");
+    sb.append("-----------------------------------\n");
+
+    sb.append("Date: ");
+    sb.append(java.time.LocalDateTime.now().format(
+        java.time.format.DateTimeFormatter.ofPattern(
+            "MM/dd/yyyy hh:mm a"
+        )
+    ));
+    sb.append("\n");
+
+    sb.append("Customer: ");
+    sb.append(cmbCustomer.getSelectedItem());
+    sb.append("\n");
+
+    sb.append("-----------------------------------\n");
+    sb.append("ORDER DETAILS\n");
+    sb.append("-----------------------------------\n");
+
+    for (int i = 0; i < tblOrderItems.getRowCount(); i++) {
+
+        sb.append("Item ").append(i + 1).append("\n");
+
+        sb.append("Service: ")
+          .append(tblOrderItems.getValueAt(i, 1))
+          .append("\n");
+
+        sb.append("Weight: ")
+          .append(tblOrderItems.getValueAt(i, 2))
+          .append(" kg\n");
+
+        sb.append("Add-ons: ")
+          .append(tblOrderItems.getValueAt(i, 3))
+          .append("\n");
+
+        sb.append("Line Total: PHP ")
+          .append(tblOrderItems.getValueAt(i, 4))
+          .append("\n\n");
+    }
+
+    sb.append("-----------------------------------\n");
+    sb.append("BILLING SUMMARY\n");
+    sb.append("-----------------------------------\n");
+
+    sb.append(String.format("%-20s %14s%n",
+        "Service Subtotal:", txtServiceSubtotal.getText()));
+
+    sb.append(String.format("%-20s %14s%n",
+        "Add-on Subtotal:", txtAddOnSubtotal.getText()));
+
+    sb.append(String.format("%-20s %14s%n",
+        "Storage Fee:", txtStorageFee.getText()));
+
+    sb.append("-----------------------------------\n");
+
+    sb.append(String.format("%-20s %14s%n",
+        "TOTAL AMOUNT:", totalAmount.toPlainString()));
+
+    sb.append(String.format("%-20s %14s%n",
+        "Cash Received:", cashReceived.toPlainString()));
+
+    sb.append(String.format("%-20s %14s%n",
+        "CHANGE:", change.toPlainString()));
+
+    sb.append("-----------------------------------\n");
+    sb.append("All amounts are in PHP.\n");
+    sb.append("\n");
+    sb.append("Thank you for choosing our service!\n");
+
+    ReceiptForm receipt = new ReceiptForm();
+    receipt.setReceiptText(sb.toString());
+    receipt.setLocationRelativeTo(this);
+    receipt.setVisible(true);
+
+} catch (NumberFormatException ex) {
+
+    JOptionPane.showMessageDialog(
+        this,
+        "Please enter a valid cash amount.",
+        "Payment Error",
+        JOptionPane.ERROR_MESSAGE
+    );
+
+} catch (IllegalArgumentException ex) {
+
+    JOptionPane.showMessageDialog(
+        this,
+        ex.getMessage(),
+        "Receipt Error",
+        JOptionPane.ERROR_MESSAGE
+    );
+}
+    }//GEN-LAST:event_btnGenerateReceipt1ActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddAddOn;
     private javax.swing.JButton btnAddToOrder;
@@ -1164,5 +1393,12 @@ private void editSavedOrder() {
     private javax.swing.JTextField txtTotalAmount;
     private javax.swing.JTextField txtUnitPrice;
     private javax.swing.JTextField txtWeight;
+    private javax.swing.JPanel pnlPayment;
+    private javax.swing.JLabel lblCashReceived;
+    private javax.swing.JTextField txtCashReceived;
+    private javax.swing.JLabel lblChange;
+    private javax.swing.JTextField txtChange;
+    private javax.swing.JButton btnCalculateChange;
+    private javax.swing.JButton btnGenerateReceipt1;
     // End of variables declaration//GEN-END:variables
 }

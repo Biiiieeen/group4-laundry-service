@@ -20,3 +20,5 @@ Thumbs.db
 # Machine-local runtime and draft notes
 /lib/*.jar
 /docs/DRAFT_DASHBOARD_SHOP_POLICIES.md
+
+/nbproject/
